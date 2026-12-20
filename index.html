@@ -4,690 +4,369 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Swimillion</title>
-<meta name="claude:search" content="A swimming trivia game with three seven-prompt races and a 25-second timer per prompt, where rarer answers take you deeper, up to 7,000 metres. Players enter a name, and a leaderboard shows each player’s best depth per race and the attempt that set it. The background turns from a tiled pool into deep ocean, with a lane-rope depth gauge. A homemade take on the rare-answer quiz game Krillion.">
+<meta name="claude:search" content="A daily swimming trivia game: seven new prompts every day with a 25-second timer each, where rarer answers dive deeper, up to 7,000 metres, across five rarity tiers from Plankton to One in a Krillion. The background is a tiled swimming pool with lane ropes that fades into the deep sea, with a circular timer around the depth. Players enter a name, see a recap of their answers and tiers, and can open a daily leaderboard to see other players’ answers. A homemade take on the rare-answer quiz game Krillion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap">
 <style>
   :root {
-    color-scheme: light;
-    --ocean-top: #9fe2ee;
-    --ocean-bottom: #04182b;
-    --tile-line: rgba(255, 255, 255, 0.6);
-    --surface: rgba(255, 255, 255, 0.92);
-    --surface-line: rgba(13, 42, 69, 0.16);
-    --input-bg: #ffffff;
-    --text: #0d2a45;
-    --muted: #46647b;
-    --btn: #0d2a45;
-    --btn-text: #ffffff;
+    color-scheme: dark;
+    --bg-top: #072a45;
+    --bg-mid: #062236;
+    --bg-bottom: #02101b;
+    --pool: #7fd3e3;
+    --tile: rgba(255, 255, 255, 0.55);
+    --text: #f6f9fb;
+    --muted: #b9d6e0;
+    --soft: #cfe6ee;
+    --pill: rgba(4, 24, 43, 0.82);
+    --line: rgba(255, 255, 255, 0.2);
+    --field: rgba(255, 255, 255, 0.1);
+    --field-line: rgba(255, 255, 255, 0.35);
+    --aqua: #8fdce8;
+    --ink: #04202f;
+    --warn: #ff8a7a;
+    --pink: #ffc1d3;
     --rope-a: #e0473b;
     --rope-b: #f6f9fb;
     --rope-c: #1f4fa3;
-    --mid: #127684;
-    --krill: #c9345f;
-    --warn: #d6392e;
-    --display: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif;
-    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --display: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --ocean-top: #1b6577;
-      --ocean-bottom: #010a12;
-      --tile-line: rgba(255, 255, 255, 0.16);
-      --surface: rgba(5, 22, 36, 0.9);
-      --surface-line: rgba(230, 244, 248, 0.18);
-      --input-bg: rgba(255, 255, 255, 0.06);
-      --text: #e6f4f8;
-      --muted: #9dbccb;
-      --btn: #8fdce8;
-      --btn-text: #04202f;
-      --rope-b: #dfe9ee;
-      --mid: #6fd3df;
-      --krill: #ff8fb0;
-      --warn: #ff7a6e;
+      --bg-top: #072a45; --bg-mid: #062236; --bg-bottom: #02101b; --pool: #7fd3e3;
+      --text: #f6f9fb; --muted: #b9d6e0; --soft: #cfe6ee; --pill: rgba(4, 24, 43, 0.82);
     }
   }
   :root[data-theme="dark"] {
-    color-scheme: dark;
-    --ocean-top: #1b6577;
-    --ocean-bottom: #010a12;
-    --tile-line: rgba(255, 255, 255, 0.16);
-    --surface: rgba(5, 22, 36, 0.9);
-    --surface-line: rgba(230, 244, 248, 0.18);
-    --input-bg: rgba(255, 255, 255, 0.06);
-    --text: #e6f4f8;
-    --muted: #9dbccb;
-    --btn: #8fdce8;
-    --btn-text: #04202f;
-    --rope-b: #dfe9ee;
-    --mid: #6fd3df;
-    --krill: #ff8fb0;
-    --warn: #ff7a6e;
+    --bg-top: #072a45; --bg-mid: #062236; --bg-bottom: #02101b; --pool: #7fd3e3;
+    --text: #f6f9fb; --muted: #b9d6e0; --soft: #cfe6ee; --pill: rgba(4, 24, 43, 0.82);
   }
   *, *::before, *::after { box-sizing: inherit; }
-  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
-  html, body { min-height: 100%; margin: 0; }
-  body {
-    background-color: var(--ocean-top);
-    color: var(--text);
-    font-family: var(--body);
-    font-size: 1rem;
-    line-height: 1.5;
-    transition: background-color 1.4s ease;
-    -webkit-text-size-adjust: 100%;
-  }
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background-image:
-      linear-gradient(var(--tile-line) 2px, transparent 2px),
-      linear-gradient(90deg, var(--tile-line) 2px, transparent 2px);
-    background-size: 30px 30px;
-    opacity: var(--tiles, 1);
-    transition: opacity 1.4s ease;
-  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--bg-bottom); }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg-bottom); color: var(--text); font-family: var(--body); font-size: 1rem; line-height: 1.5; -webkit-text-size-adjust: 100%; }
 
-  /* Lane-rope depth gauge */
-  .gauge {
-    position: fixed;
-    z-index: 2;
-    left: calc(env(safe-area-inset-left, 0px) + 6px);
-    top: calc(env(safe-area-inset-top, 0px) + 22px);
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
-    width: 44px;
-    pointer-events: none;
-  }
-  .rope {
-    position: absolute;
-    right: 4px;
-    top: 0;
-    bottom: 0;
-    width: 9px;
-    border-radius: 5px;
-    background: repeating-linear-gradient(180deg,
-      var(--rope-a) 0 9px, var(--rope-b) 9px 18px,
-      var(--rope-c) 18px 27px, var(--rope-b) 27px 36px);
-  }
-  .tick {
-    position: absolute;
-    right: 17px;
-    transform: translateY(-50%);
-    font-size: 0.62rem;
-    font-weight: 700;
-    line-height: 1;
-    padding: 3px 4px;
-    border-radius: 6px;
-    background: var(--surface);
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .marker {
-    position: absolute;
-    right: -8px;
-    top: 0%;
-    transform: translateY(-50%);
-    font-size: 1.5rem;
-    line-height: 1;
-    transition: top 1.4s cubic-bezier(.45, .05, .25, 1);
-  }
+  /* Background scene */
+  .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%); }
+  .pool, .fade { position: absolute; left: 0; right: 0; top: 0; transform: translateY(calc(var(--dive, 0) * -50vh)); transition: transform 1.6s cubic-bezier(.45,.05,.25,1); }
+  .pool { height: 48vh; min-height: 300px; background-color: var(--pool); background-image: linear-gradient(var(--tile) 2px, transparent 2px), linear-gradient(90deg, var(--tile) 2px, transparent 2px); background-size: 30px 30px; }
+  .fade { height: 52vh; min-height: 330px; background: linear-gradient(180deg, rgba(7,42,69,0) 0%, rgba(7,42,69,0.15) 30%, rgba(7,42,69,0.78) 70%, var(--bg-top) 100%); }
+  .caustic { position: absolute; border-radius: 50%; filter: blur(5px); background: radial-gradient(closest-side, rgba(255,255,255,0.5), rgba(255,255,255,0)); animation: shimmer 8s ease-in-out infinite alternate; }
+  .c1 { left: 4%; top: 6%; width: 46%; height: 26%; }
+  .c2 { left: 52%; top: 26%; width: 40%; height: 22%; animation-delay: -3s; }
+  .c3 { left: 20%; top: 50%; width: 52%; height: 24%; animation-delay: -5s; opacity: 0.8; }
+  .rope { position: absolute; left: 0; right: 0; height: 10px; border-radius: 5px; background: repeating-linear-gradient(90deg, var(--rope-a) 0 14px, var(--rope-b) 14px 28px, var(--rope-c) 28px 42px, var(--rope-b) 42px 56px); }
+  .r1 { top: 22%; } .r2 { top: 58%; opacity: 0.7; }
+  .abyss { position: absolute; inset: 0; background: #010a12; opacity: calc(var(--dive, 0) * 0.55); transition: opacity 1.6s ease; }
+  .bubble { position: absolute; bottom: -20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.55); animation: rise 9s linear infinite; }
+  @keyframes shimmer { from { transform: translate(0,0) scale(1); } to { transform: translate(28px,16px) scale(1.15); } }
+  @keyframes rise { from { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } to { transform: translateY(-80vh); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .caustic, .bubble { animation: none; } .bubble { display: none; } .pool, .fade, .abyss { transition: none; } }
 
-  main {
-    position: relative;
-    z-index: 1;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 28px calc(env(safe-area-inset-right, 0px) + 14px) 28px calc(env(safe-area-inset-left, 0px) + 60px);
-  }
-  .panel {
-    width: 100%;
-    max-width: 30rem;
-    margin: 0 auto;
-    background: var(--surface);
-    color: var(--text);
-    border-radius: 24px;
-    padding: 26px 22px 24px;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
+  /* Layout */
+  main { position: relative; z-index: 1; max-width: 30rem; margin: 0 auto; padding: 28px 22px 32px; }
   [hidden] { display: none !important; }
-
-  h1, h2, h3, .big, .tier-name {
-    font-family: var(--display);
-    margin: 0;
-    letter-spacing: -0.02em;
-  }
-  h1 {
-    font-size: clamp(2.5rem, 12vw, 3.5rem);
-    font-weight: 800;
-    line-height: 0.95;
-  }
-  .rope-bar {
-    height: 8px;
-    width: 9.5rem;
-    border-radius: 4px;
-    margin: 14px 0 18px;
-    background: repeating-linear-gradient(90deg,
-      var(--rope-a) 0 14px, var(--rope-b) 14px 28px,
-      var(--rope-c) 28px 42px, var(--rope-b) 42px 56px);
-    box-shadow: inset 0 0 0 1px var(--surface-line);
-  }
-  p { margin: 0 0 12px; }
+  .fill { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; }
+  .col { display: flex; flex-direction: column; align-items: center; }
+  .stretch { align-self: stretch; }
+  .grow { flex: 1 1 auto; min-height: 16px; }
+  .pill { display: inline-block; padding: 8px 16px; border-radius: 999px; background: var(--pill); font-size: 14px; font-weight: 600; text-align: center; }
+  h1, h2, .display { font-family: var(--display); margin: 0; letter-spacing: -0.01em; }
+  .title { font-size: clamp(2.8rem, 13vw, 3.6rem); font-weight: 900; line-height: 1; text-align: center; }
+  .ropebar { height: 8px; width: 9.5rem; border-radius: 4px; margin: 14px auto 18px; background: repeating-linear-gradient(90deg, var(--rope-a) 0 14px, var(--rope-b) 14px 28px, var(--rope-c) 28px 42px, var(--rope-b) 42px 56px); }
+  .card { align-self: stretch; padding: 22px 20px; border-radius: 24px; background: rgba(4, 24, 43, 0.72); }
+  p { margin: 0 0 10px; }
   .muted { color: var(--muted); }
+  .soft { color: var(--soft); }
   .small { font-size: 0.88rem; }
-
+  .center { text-align: center; }
   button { font: inherit; cursor: pointer; }
-  .btn {
-    display: block;
-    width: 100%;
-    min-height: 54px;
-    margin-top: 18px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--btn);
-    color: var(--btn-text);
-    font-family: var(--display);
-    font-size: 1.1rem;
-    font-weight: 800;
-    letter-spacing: 0.005em;
-  }
-  .btn.secondary {
-    margin-top: 10px;
-    background: transparent;
-    color: var(--text);
-    box-shadow: inset 0 0 0 2px var(--surface-line);
-  }
+  .btn { display: block; width: 100%; min-height: 56px; margin-top: 12px; border: 0; border-radius: 999px; background: var(--aqua); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 18px; }
+  .btn.secondary { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3); }
   .btn:active { transform: translateY(1px); }
-  .linkbtn {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text);
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  button:focus-visible, input:focus-visible {
-    outline: 3px solid var(--rope-a);
-    outline-offset: 3px;
-  }
-  .player { margin: 6px 0 0; }
-
-  /* Prompt screen */
-  .count { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-  h2.prompt {
-    font-size: clamp(1.6rem, 7vw, 2.1rem);
-    font-weight: 800;
-    line-height: 1.12;
-    margin-bottom: 20px;
-  }
-  .timer { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .track {
-    flex: 1;
-    height: 10px;
-    border-radius: 5px;
-    background: var(--surface-line);
-    overflow: hidden;
-  }
-  .fill { height: 100%; width: 100%; border-radius: 5px; background: var(--mid); }
-  .timer.warn .fill { background: var(--warn); }
-  .secs {
-    min-width: 2ch;
-    text-align: right;
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 1.3rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .timer.warn .secs { color: var(--warn); }
-  input[type="text"] {
-    width: 100%;
-    font: inherit;
-    font-size: 1.2rem;
-    padding: 14px 16px;
-    border-radius: 14px;
-    border: 2px solid var(--surface-line);
-    background: var(--input-bg);
-    color: var(--text);
-  }
-  input[type="text"]:focus { border-color: var(--btn); }
-  .field-label { display: block; font-family: var(--display); font-weight: 800; font-size: 1.25rem; margin-bottom: 10px; }
-  .error {
-    min-height: 1.5em;
-    margin: 10px 0 0;
-    color: var(--warn);
-    font-weight: 700;
-    font-size: 0.95rem;
-  }
+  .linkbtn { padding: 0; border: 0; background: none; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  button:focus-visible, input:focus-visible, .row:focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
+  input[type="text"] { width: 100%; height: 56px; padding: 0 18px; border-radius: 16px; border: 1.5px solid var(--field-line); background: var(--field); color: #ffffff; font: 500 18px var(--body); text-align: center; }
+  input[type="text"]::placeholder { color: rgba(255,255,255,0.72); }
+  input[type="text"]:focus { border-color: var(--aqua); outline: none; }
+  .label { display: block; font-family: var(--display); font-weight: 800; font-size: 1.3rem; margin-bottom: 10px; text-align: center; }
+  .error { min-height: 1.5em; margin: 10px 0 0; color: var(--warn); font-weight: 700; font-size: 0.95rem; text-align: center; }
   input.shake { animation: shake 0.35s; }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    75% { transform: translateX(6px); }
-  }
-  .sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-  }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @media (prefers-reduced-motion: reduce) { input.shake { animation: none; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-  /* Reveal screen */
-  .your-answer { font-size: 1.05rem; margin-bottom: 4px; }
-  .tier-name { font-size: clamp(1.9rem, 9vw, 2.5rem); font-weight: 800; line-height: 1.05; }
-  .gain {
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 1.3rem;
-    font-variant-numeric: tabular-nums;
-    margin: 4px 0 12px;
-  }
-  .t-shallow { color: var(--muted); }
-  .t-mid { color: var(--mid); }
-  .t-deep { color: var(--krill); }
-  .t-none { color: var(--warn); }
-  .t-special { color: var(--gold, #a86a00); }
-  :root { --gold: #a86a00; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gold: #f3c969; } }
-  :root[data-theme="dark"] { --gold: #f3c969; }
+  /* Ring */
+  .ring { position: relative; width: 224px; height: 224px; }
+  .ring.sm { width: 200px; height: 200px; }
+  .ring .disc { position: absolute; inset: 12px; border-radius: 50%; background: rgba(4,24,43,0.75); }
+  .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ring .arc { transition: stroke-dashoffset 0.25s linear, stroke 0.3s; }
+  .ring .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+  .depth { font-family: var(--display); font-weight: 900; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .sm .depth { font-size: 36px; }
+  .zone { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--aqua); }
 
-  /* Results */
-  .big {
-    font-size: clamp(3.2rem, 17vw, 4.6rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    margin: 2px 0 6px;
-  }
-  h2.zone { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
-  .status { font-family: var(--display); font-weight: 800; font-size: 1.05rem; }
-  .status.new { color: var(--krill); }
-  .answers, .board { list-style: none; margin: 0; padding: 0; }
-  .answers { margin-top: 18px; }
-  .answers li {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 2px dashed var(--surface-line);
-  }
-  .answers .q { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-  .answers .a { font-weight: 700; overflow-wrap: anywhere; }
-  .answers .t { font-size: 0.82rem; font-weight: 700; }
-  .answers .m, .board .depth {
-    font-family: var(--display);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  h3.board-title { font-size: 1.3rem; font-weight: 800; margin: 24px 0 4px; }
-  .board li {
-    display: grid;
-    grid-template-columns: 1.9rem 1fr auto;
-    gap: 10px;
-    align-items: baseline;
-    padding: 11px 0;
-    border-top: 2px dashed var(--surface-line);
-  }
-  .board .rank {
-    font-family: var(--display);
-    font-weight: 800;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .board .who { font-weight: 700; overflow-wrap: anywhere; }
-  .board .sub { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-  .board li.me .who { color: var(--mid); }
-  .board li.empty { display: block; color: var(--muted); }
-  .tabs { display: flex; gap: 8px; margin: 16px 0 8px; }
-  .tab {
-    flex: 1;
-    min-height: 44px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text);
-    box-shadow: inset 0 0 0 2px var(--surface-line);
-    font-family: var(--display);
-    font-weight: 800;
-  }
-  .tab[aria-selected="true"] { background: var(--btn); color: var(--btn-text); box-shadow: none; }
-  .signoff {
-    margin: 20px 0 0;
-    padding-top: 14px;
-    border-top: 2px dashed var(--surface-line);
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 1.05rem;
-  }
+  /* Prompt */
+  .prompt { font-size: clamp(1.7rem, 8vw, 2.1rem); font-weight: 800; line-height: 1.15; text-align: center; }
+  .dots { display: flex; gap: 8px; margin-top: 16px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.28); }
+  .dot.done { background: var(--aqua); } .dot.now { background: var(--text); }
 
-  /* Bubbles when an answer is locked in */
-  .bubble {
-    position: fixed;
-    z-index: 3;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 1.5px solid var(--rope-b);
-    pointer-events: none;
-    animation: rise 1.5s ease-out forwards;
-  }
-  @keyframes rise {
-    from { transform: translate(0, 0) scale(.6); opacity: .9; }
-    to { transform: translate(var(--dx, 0px), -120px) scale(1.2); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    body, body::after, .marker { transition: none; }
-    .bubble { display: none; }
-    input.shake { animation: none; }
-  }
+  /* Reveal */
+  .tiername { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 10vw, 2.6rem); line-height: 1.05; text-align: center; }
+  .gain { font-family: var(--display); font-weight: 800; font-size: 1.35rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+  /* Lists */
+  .h2 { align-self: stretch; margin: 30px 0 6px; font-family: var(--display); font-weight: 800; font-size: 22px; }
+  .answers { align-self: stretch; list-style: none; margin: 0; padding: 0; }
+  .answers li { padding: 14px 0; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .arow { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .aleft { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .aq { font-size: 13px; color: var(--muted); }
+  .aa { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .aright { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .am { font-family: var(--display); font-weight: 800; font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .krill { font-size: 13px; color: var(--pink); }
+  .cmp { font-size: 13px; color: var(--soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .board { align-self: stretch; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; border-radius: 16px; background: rgba(255,255,255,0.07); color: var(--text); border: 0; width: 100%; text-align: left; font: inherit; }
+  .row.me { background: rgba(143,220,232,0.16); box-shadow: inset 0 0 0 1.5px var(--aqua); }
+  .rank { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 900; font-size: 15px; background: rgba(255,255,255,0.14); color: var(--text); }
+  .rank.g1 { background: #f3c969; color: #2b1d00; } .rank.g2 { background: #d6e2ea; color: #0d2a45; } .rank.g3 { background: #e0a36b; color: #2b1400; }
+  .rname { flex: 1; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .rdepth { font-family: var(--display); font-weight: 800; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chev { width: 18px; flex-shrink: 0; }
+  .empty { color: var(--muted); padding: 8px 2px; }
+  .topbar { align-self: stretch; display: flex; align-items: center; gap: 12px; }
+  .back { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--pill); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .signoff { align-self: stretch; margin: 24px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); font-family: var(--display); font-weight: 700; font-size: 1.05rem; text-align: center; }
+  .note { align-self: stretch; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+  /* Swimmer between questions */
+  .swimlane { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 76px); height: 70px; overflow: hidden; z-index: 3; pointer-events: none; }
+  .swimmer { position: absolute; left: 0; top: 0; width: 170px; height: 64px; transform: translateX(-200px); }
+  .swimmer.go { animation: swimAcross 1.5s cubic-bezier(.35,.1,.45,1) forwards; }
+  .swimmer svg { display: block; overflow: visible; }
+  .swimmer .skin { fill: #f6f9fb; stroke: #0d2a45; stroke-width: 1.4; }
+  .swimmer .arm { transform-box: view-box; transform-origin: 114px 31px; }
+  .swimmer .leg { transform-box: view-box; transform-origin: 38px 35px; }
+  .swimmer.go .a1 { animation: stroke 0.62s linear infinite; }
+  .swimmer.go .a2 { animation: stroke 0.62s linear infinite; animation-delay: -0.31s; }
+  .swimmer.go .l1 { animation: kick 0.2s ease-in-out infinite alternate; }
+  .swimmer.go .l2 { animation: kick 0.2s ease-in-out infinite alternate-reverse; }
+  .swimmer.go .wake { animation: wake 0.4s ease-out infinite; }
+  .swimmer .wake { opacity: 0; }
+  @keyframes swimAcross { from { transform: translateX(-200px); } to { transform: translateX(calc(100vw + 30px)); } }
+  @keyframes stroke { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes kick { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  @keyframes wake { 0% { opacity: 0.9; transform: translateX(0) scale(0.6); } 100% { opacity: 0; transform: translateX(-26px) scale(1.3); } }
+  @media (prefers-reduced-motion: reduce) { .swimlane { display: none; } }
 </style>
 </head>
 <body>
-  <div class="gauge" aria-hidden="true">
-    <div class="rope"></div>
-    <div id="ticks"></div>
-    <div class="marker" id="marker">🏊</div>
+<div class="scene" aria-hidden="true">
+  <div class="pool">
+    <div class="caustic c1"></div><div class="caustic c2"></div><div class="caustic c3"></div>
+    <div class="rope r1"></div><div class="rope r2"></div>
   </div>
+  <div class="fade"></div>
+  <div class="abyss"></div>
+  <span class="bubble" style="left:6%;width:9px;height:9px"></span>
+  <span class="bubble" style="left:18%;width:5px;height:5px;animation-delay:-3s"></span>
+  <span class="bubble" style="left:34%;width:7px;height:7px;animation-delay:-6s"></span>
+  <span class="bubble" style="left:58%;width:6px;height:6px;animation-delay:-1.5s"></span>
+  <span class="bubble" style="left:72%;width:10px;height:10px;animation-delay:-4.5s"></span>
+  <span class="bubble" style="left:88%;width:6px;height:6px;animation-delay:-7.5s"></span>
+  <span class="bubble" style="left:94%;width:8px;height:8px;animation-delay:-2.2s"></span>
+</div>
 
-  <main>
-    <div class="panel">
+<div class="swimlane" aria-hidden="true">
+  <div class="swimmer" id="swimmer">
+    <svg viewBox="0 0 170 64" width="170" height="64">
+      <g class="leg l1"><rect class="skin" x="4" y="29" width="36" height="6" rx="3"></rect></g>
+      <g class="leg l2"><rect class="skin" x="4" y="34" width="36" height="6" rx="3"></rect></g>
+      <g class="arm a2"><rect class="skin" x="112" y="27.5" width="40" height="7" rx="3.5"></rect></g>
+      <rect class="skin" x="32" y="26" width="86" height="15" rx="7.5"></rect>
+      <rect x="46" y="26" width="34" height="15" rx="4" fill="#1f4fa3"></rect>
+      <circle cx="128" cy="32" r="10.5" fill="#e0473b" stroke="#0d2a45" stroke-width="1.4"></circle>
+      <rect x="131" y="29" width="8" height="5" rx="2" fill="#0d2a45"></rect>
+      <g class="arm a1"><rect class="skin" x="112" y="27.5" width="40" height="7" rx="3.5"></rect></g>
+      <path d="M-10 40 Q0 36 10 40 T30 40 T50 40 T70 40 T90 40 T110 40 T130 40 T150 40 T170 40 T190 40 L190 64 L-10 64 Z" fill="rgba(143,220,232,0.62)"></path>
+      <circle class="wake" cx="6" cy="33" r="3" fill="#ffffff"></circle>
+      <circle class="wake" cx="12" cy="27" r="2.2" fill="#ffffff" style="animation-delay:-0.15s"></circle>
+      <circle class="wake" cx="2" cy="38" r="2.4" fill="#ffffff" style="animation-delay:-0.28s"></circle>
+    </svg>
+  </div>
+</div>
 
-      <section id="screen-name" hidden>
-        <h1>Swimillion</h1>
-        <div class="rope-bar" aria-hidden="true"></div>
-        <label class="field-label" for="player-input">Who’s diving?</label>
-        <input type="text" id="player-input" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="20" placeholder="Your name">
-        <p class="error" id="player-error" role="alert"></p>
-        <p class="muted small">Your name is saved on this device for the leaderboard.</p>
-        <button class="btn" id="save-player">Let’s go</button>
-      </section>
-
-      <section id="screen-start" hidden>
-        <h1>Swimillion</h1>
-        <div class="rope-bar" aria-hidden="true"></div>
-        <p>Three races of seven swimming prompts, 25 seconds each. Obvious answers keep you in the shallow end. Rare ones send you deeper.</p>
-        <p class="muted">Type the first thing that fits and lock it in. If it’s not on the list, try again before time runs out. No googling. A perfect dive reaches 7,000 m.</p>
-        <p class="player">Diving as <strong id="player-name"></strong> · <button class="linkbtn" id="change-player">Change</button></p>
-        <button class="btn" id="start-r1">Start Race 1</button>
-        <button class="btn secondary" id="start-r2" hidden>Start Race 2</button>
-        <button class="btn secondary" id="start-r3" hidden>Start Race 3</button>
-        <button class="btn secondary" id="open-board">Leaderboard</button>
-      </section>
-
-      <section id="screen-prompt" hidden>
-        <p class="count" id="count"></p>
-        <h2 class="prompt" id="prompt"></h2>
-        <div class="timer" id="timer" aria-hidden="true">
-          <div class="track"><div class="fill" id="fill"></div></div>
-          <span class="secs" id="secs">25</span>
-        </div>
-        <label class="sr-only" for="answer">Your answer</label>
-        <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="60">
-        <p class="error" id="error" role="alert"></p>
-        <button class="btn" id="lock">Lock it in</button>
-      </section>
-
-      <section id="screen-reveal" hidden aria-live="polite">
-        <p class="muted your-answer" id="your-answer"></p>
-        <p class="tier-name" id="tier-name"></p>
-        <p class="gain" id="gain"></p>
-        <p id="note"></p>
-        <p class="muted small" id="popular"></p>
-        <button class="btn" id="next">Dive deeper</button>
-      </section>
-
-      <section id="screen-results" hidden>
-        <p class="muted" id="results-label">You reached</p>
-        <p class="big" id="total"></p>
-        <h2 class="zone" id="zone"></h2>
-        <p id="zone-note"></p>
-        <p class="status" id="status"></p>
-        <ul class="answers" id="answers"></ul>
-        <h3 class="board-title" id="results-board-title">Leaderboard</h3>
-        <ol class="board" id="results-board"></ol>
-        <p class="muted small" id="results-board-note" style="margin-top:10px"></p>
-        <button class="btn" id="results-primary"></button>
-        <button class="btn secondary" id="results-secondary"></button>
-        <button class="btn secondary" id="results-home" hidden>Back to start</button>
-        <p class="signoff">For the beastiest swimmer ever (BIG Caitlin)</p>
-      </section>
-
-      <section id="screen-board" hidden>
-        <h2 class="zone">Leaderboard</h2>
-        <div class="tabs" role="tablist">
-          <button class="tab" role="tab" id="tab-r1" aria-selected="true">Race 1</button>
-          <button class="tab" role="tab" id="tab-r2" aria-selected="false">Race 2</button>
-          <button class="tab" role="tab" id="tab-r3" aria-selected="false">Race 3</button>
-        </div>
-        <ol class="board" id="board-list"></ol>
-        <p class="muted small" id="board-note" style="margin-top:12px"></p>
-        <button class="btn" id="board-back">Back</button>
-      </section>
-
+<main>
+  <!-- Name -->
+  <section id="screen-name" class="fill" hidden>
+    <span class="pill">Daily swimming dive</span>
+    <div class="grow" style="max-height:22vh"></div>
+    <h1 class="title">Swimillion</h1>
+    <div class="ropebar" aria-hidden="true"></div>
+    <div class="card">
+      <label class="label" for="player-input">Who’s diving?</label>
+      <input type="text" id="player-input" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="20" placeholder="Your name">
+      <p class="error" id="player-error" role="alert"></p>
+      <p class="muted small center" style="margin:0">Your name shows on the leaderboard. Use the same one on every device.</p>
+      <button class="btn" id="save-player">Let’s go</button>
     </div>
-  </main>
+  </section>
+
+  <!-- Home -->
+  <section id="screen-home" class="fill" hidden>
+    <span class="pill" id="home-day"></span>
+    <div class="grow" style="max-height:20vh"></div>
+    <h1 class="title">Swimillion</h1>
+    <div class="ropebar" aria-hidden="true"></div>
+    <div class="card">
+      <p class="center">Seven new swimming prompts every day, 25 seconds each. Obvious answers keep you in the shallow end. Rare ones send you deeper.</p>
+      <p class="muted small center">Five tiers: Plankton 100 m, Schooler 300 m, Rare 600 m, Deep Cut 850 m and One in a Krillion 1,000 m. If an answer isn’t on the list, try again before time runs out.</p>
+      <p class="center" style="margin:6px 0 0">Diving as <strong id="player-name"></strong> · <button class="linkbtn" id="change-player">Change</button></p>
+      <button class="btn" id="home-primary"></button>
+      <button class="btn secondary" id="home-practice" hidden>Practise today’s dive</button>
+      <button class="btn secondary" id="home-board">Today’s leaderboard</button>
+      <p class="muted small center" id="home-countdown" style="margin:14px 0 0"></p>
+    </div>
+    <p class="signoff">For the beastiest swimmer ever (BIG Caitlin)</p>
+  </section>
+
+  <!-- Prompt -->
+  <section id="screen-prompt" class="fill" hidden>
+    <span class="pill" id="prompt-pill"></span>
+    <div class="grow" style="max-height:8vh"></div>
+    <div class="ring" aria-hidden="true">
+      <div class="disc"></div>
+      <svg viewBox="0 0 224 224"><circle cx="112" cy="112" r="102" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="10"></circle><circle class="arc" id="timer-arc" cx="112" cy="112" r="102" fill="none" stroke="#8fdce8" stroke-width="10" stroke-linecap="round" transform="rotate(-90 112 112)"></circle></svg>
+      <div class="inner"><span class="depth" id="prompt-depth">0 m</span><span class="soft small" id="prompt-secs">25 s left</span></div>
+    </div>
+    <div class="grow"></div>
+    <h2 class="prompt" id="prompt-text"></h2>
+    <div class="dots" id="prompt-dots" aria-hidden="true"></div>
+    <label class="sr-only" for="answer">Your answer</label>
+    <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="60" placeholder="Type your answer" style="margin-top:22px">
+    <p class="error" id="answer-error" role="alert"></p>
+    <button class="btn" id="lock" style="margin-top:4px">Lock it in</button>
+  </section>
+
+  <!-- Reveal -->
+  <section id="screen-reveal" class="fill" hidden aria-live="polite">
+    <span class="pill" id="reveal-pill"></span>
+    <div class="grow" style="max-height:8vh"></div>
+    <div class="ring" aria-hidden="true">
+      <div class="disc"></div>
+      <svg viewBox="0 0 224 224"><circle cx="112" cy="112" r="102" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="10"></circle><circle class="arc" id="reveal-arc" cx="112" cy="112" r="102" fill="none" stroke="#8fdce8" stroke-width="10" stroke-linecap="round" transform="rotate(-90 112 112)"></circle></svg>
+      <div class="inner"><span class="depth" id="reveal-depth">0 m</span><span class="zone" id="reveal-zone"></span></div>
+    </div>
+    <div class="grow"></div>
+    <p class="soft center" id="reveal-answer" style="margin:0"></p>
+    <p class="tiername" id="reveal-tier"></p>
+    <p class="gain" id="reveal-gain"></p>
+    <p class="center" id="reveal-note" style="margin-top:6px"></p>
+    <p class="muted small center" id="reveal-popular"></p>
+    <button class="btn" id="next" style="align-self:stretch">Dive deeper</button>
+  </section>
+
+  <!-- Results -->
+  <section id="screen-results" class="col" hidden>
+    <span class="pill" id="res-pill"></span>
+    <div style="height:72px"></div>
+    <div class="ring sm" aria-hidden="true">
+      <div class="disc"></div>
+      <svg viewBox="0 0 224 224"><circle cx="112" cy="112" r="102" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="10"></circle><circle class="arc" id="res-arc" cx="112" cy="112" r="102" fill="none" stroke="#8fdce8" stroke-width="10" stroke-linecap="round" transform="rotate(-90 112 112)"></circle></svg>
+      <div class="inner"><span class="depth" id="res-depth"></span><span class="zone" id="res-zone"></span></div>
+    </div>
+    <p class="display" id="res-place" style="margin:18px 0 0;font-weight:800;font-size:19px;text-align:center"></p>
+    <p class="soft small center" id="res-sub" style="margin:4px 0 0"></p>
+    <h2 class="h2">Your answers</h2>
+    <ul class="answers" id="res-answers"></ul>
+    <h2 class="h2" style="margin-bottom:2px">Today’s leaderboard</h2>
+    <p class="note" id="res-board-note" style="margin:0 0 10px"></p>
+    <div class="board" id="res-board"></div>
+    <button class="btn" id="res-share" style="margin-top:26px">Share my dive</button>
+    <p class="muted small center" id="res-share-msg" style="margin:8px 0 0;white-space:pre-line"></p>
+    <button class="btn secondary" id="res-practice">Practise this dive again</button>
+    <button class="btn secondary" id="res-home">Back to start</button>
+    <p class="signoff">For the beastiest swimmer ever (BIG Caitlin)</p>
+  </section>
+
+  <!-- Leaderboard -->
+  <section id="screen-board" class="col" hidden>
+    <div class="topbar">
+      <button class="back" id="board-back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 L9 12 L15 18" fill="none" stroke="#f6f9fb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <span class="pill" id="board-pill"></span>
+    </div>
+    <div style="height:110px"></div>
+    <h1 class="h2" style="font-size:30px;margin-top:0">Today’s leaderboard</h1>
+    <p class="note" id="board-note" style="margin:0 0 12px"></p>
+    <div class="board" id="board-list"></div>
+  </section>
+
+  <!-- Someone's answers -->
+  <section id="screen-player" class="col" hidden>
+    <div class="topbar">
+      <button class="back" id="player-back" aria-label="Back to leaderboard"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 L9 12 L15 18" fill="none" stroke="#f6f9fb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <span class="pill" id="player-pill"></span>
+    </div>
+    <div style="height:110px"></div>
+    <h1 class="stretch" id="pl-title" style="font-size:34px;font-weight:800;line-height:1.1"></h1>
+    <p class="soft stretch" id="pl-place" style="margin:6px 0 0"></p>
+    <div class="stretch" style="display:flex;align-items:baseline;gap:12px;margin-top:12px;flex-wrap:wrap">
+      <span class="depth" id="pl-depth" style="font-size:46px"></span><span class="zone" id="pl-zone"></span>
+    </div>
+    <div class="chips stretch" id="pl-chips"></div>
+    <h2 class="h2" id="pl-h2"></h2>
+    <ul class="answers" id="pl-answers"></ul>
+    <button class="btn secondary" id="pl-back2" style="margin-top:22px">Back to leaderboard</button>
+  </section>
+</main>
 
 <script>
 (function () {
-  var MAX = 7000;
+  'use strict';
+  var DAYS = [[{"q":"Name a swimming stroke","short":"Stroke","mode":"exact","popular":["Front crawl","Breaststroke","Backstroke"],"krillShow":"Trudgen","nope":{"drowning":"That’s not a stroke, that’s an emergency.","swimming":"Bit general. Name an actual stroke.","medley":"Medley is a mix of strokes. Pick just one.","individual medley":"Medley is a mix of strokes. Pick just one.","im":"Medley is a mix of strokes. Pick just one."},"plankton":["front crawl","crawl","freestyle","breaststroke","breast stroke","backstroke","back stroke","butterfly","fly","back crawl"],"schooler":["side stroke","dog paddle","doggy"],"rare":["doggy paddle","doggie paddle","sidestroke","elementary backstroke","english backstroke","old english backstroke","inverted breaststroke","survival backstroke","life saving backstroke","australian crawl","tarzan crawl","tarzan","head up front crawl","head up breaststroke","egg beater","dolphin","dolphin kick","corkscrew"],"deep":["combat sidestroke","lifesaving backstroke","eggbeater","overarm sidestroke","sculling","scull"],"krill":["trudgen","trudgeon","double trudgen","trudgen crawl"]},{"q":"Name an Olympic swimmer","short":"Olympic swimmer","mode":"names","popular":["Michael Phelps","Adam Peaty","Katie Ledecky"],"krillShow":"Lucia Zhang","nope":{"tom daley":"Tom Daley’s a diver! Brilliant Olympian, wrong sport.","greg louganis":"Greg Louganis was a diver! Wrong sport.","nemo":"Nemo is a fish, not an Olympian.","caitlin stockwell":"Too clever! You’re not an Olympian… yet.","big caitlin":"Too clever! You’re not an Olympian… yet.","caitlin":"Too clever! You’re not an Olympian… yet."},"plankton":["michael phelps","adam peaty","katie ledecky","rebecca adlington","becky adlington"],"schooler":["tom dean","mark foster","duncan scott","ian thorpe","missy franklin","summer mcintosh"],"rare":["leon marchand","mark spitz","ryan lochte","sharron davies","duncan goodhew","caeleb dressel","james guy","matt richards","freya anderson","kathleen dawson","ben proud","dawn fraser","sun yang","cate campbell","bronte campbell","gretchen walsh","regan smith","kate douglass","lilly king","natalie coughlin","dara torres","janet evans","grant hackett","chad le clos","david wilkie","keri anne payne","jo jackson","hannah miley","ellie simmonds","michael gross","michelle smith","kyle chalmers","nathan adrian","simone manuel","shane gould","matthew richards","thomas dean","eleanor simmonds"],"deep":["ariarne titmus","anna hopkin","luke greenbank","sarah sjostrom","emma mckeon","kaylee mckeown","penny oleksiak","johnny weissmuller","pan zhanle","katinka hosszu","federica pellegrini","florent manaudou","mollie ocallaghan","torri huske","matt biondi","pieter van den hoogenband","alexander popov","kieren perkins","eric moussambani","kosuke kitajima","ruta meilutyte","adrian moorhouse","anita lonsbrough","kristof milak","rikako ikee","ye shiwen","aaron peirsol","jason lezak","cesar cielo","daniel wiffen","mona mcsharry","gregorio paltrinieri","tatjana schoenmaker","siobhan haughey","zac stubblety cook","evgeny rylov","thomas ceccon","zhang yufei"],"krill":["lucia zhang"]},{"q":"Name something you’d find in a swimming bag","short":"In a swimming bag","mode":"exact","popular":["Goggles","Towel","Swimming costume"],"krillShow":"Verruca sock","nope":{"pool":"You can’t fit a pool in a bag."},"plankton":["goggles","towel","swimming costume","swimsuit","swim suit","costume","cossie","cozzie","swimming cozzie","swim cap","swimming cap","cap","swimming hat","trunks","swimming trunks","swim shorts","bikini"],"schooler":["money","phone","drink","clothes","hair band","shoes","change of clothes","bottle","hat","water bottle","lock","pants","body wash","hair tie","keys","makeup","wash bag","brush","coin","1 coin","soap","hair brush","body spray","wallet","hair spray","socks","underwear","pound coin","one pound coin","purse","snack","bra","tissues","nose clip","kick board","wet bag","plastic bag","carrier bag","bin bag","membership card","gym card","swimming watch","sun cream","protein bar","banana","chocolate","hair mask","ear drops","hair oil","water shoes","gloves","hot water bottle","hot chocolate","contact lens case","glasses","glasses case","shower cap","swim ring","rubber ring","face cloth","hand cream","face cream","mirror","juice","sandwich","apple","nuts","trophy","medal"],"rare":["sports bra","hair gel","slides","shower gel","locker coin","perfume","trainers","sweets","shampoo","hair dryer","comb","lotion","body lotion","conditioner","wet wipes","leggings","flip flops","deodorant","swimwear","sliders","moisturizer","hairspray","toiletries","padlock","joggers","bobble","moisturiser","hairdryer","hairbrush","toiletry bag","scrunchie","flipflops","hairband","earplugs","ear plugs","float","pull buoy","fins","flippers","paddles","hand paddles","snorkel","anti fog spray","sports towel","hair turban","turban","spare goggles","leisure card","lanyard","waterproof watch","stopwatch","sunscreen","vaseline","lip balm","crisps","hoodie","jumper","dressing gown","robe","poncho","changing robe","dry robe","leave in conditioner","wetsuit","mesh bag","aqua shoes","beanie","bobble hat","flask","thermos","headphones","prescription goggles","hair grips","kirby grips","face wipes","makeup wipes","dry shampoo","tow float","anti fog","rubber duck","flannel","sponge","razor","cotton buds","mascara","lens wipes","chewing gum"],"deep":["kickboard","defog spray","demister","chamois","shammy","microfibre towel","goggle case","suncream","dryrobe","plasters","antifog","armbands"],"krill":["verruca sock","verruca socks"]},{"q":"Name a pool rule","short":"Pool rule","mode":"keywords","popular":["No running","No diving","No bombing"],"krillShow":"No heavy petting","plankton":["run","dive","diving","bomb","push","jump","walk"],"schooler":["duck","dunk","pet","shower","eat","food","drink","glass","gum","chewing","lifeguard","splash","shout","scream","yell","noise","horseplay","rough","wee","pee","urin","smok","phone","photo","camera","film","ball","inflatable","lilo","float","armband","accompan","supervis","adult","shoe","footwear","deep end","selfie","video","mobile","wet","slip","floor","quiet","listen"],"rare":["rope","lane","overtak","clockwise","keep left","keep right","spit","snot","cap","hat","flip","alcohol","drunk","sit","edge","hang","hair","clothes","underwear","shirt","slide","flume","sauna","whistle","fight","music","speaker","litter","rubbish","towel","locker","queue","sick","ill","cough","child","kid","height","breath","grab","chlorine","hug","cuddle","climb","throw","bite","bully","tag","blood","injur","cut","first aid","goggle","ladder","stairs","feet","barefoot","beginner","learner","respect","fun"],"deep":["jewel","verruca","plaster","somersault","handstand","cartwheel","acrobat","toilet","glasses","makeup","make up","tan","nail","shav","dog","animal","kiss"],"krill":["heavy petting"]},{"q":"Name a swimwear brand","short":"Swimwear brand","mode":"exact","popular":["Speedo","Arena","Nike"],"krillShow":"Nabaiji (Decathlon’s swim brand)","plankton":["speedo","speedos","arena","adidas","nike"],"schooler":["next","new look","m and s","pretty little thing","george","h and m","f and f","river island","sports direct","gap","pull and bear","john lewis","marks and spencer","hm","tu","mango","oasis","jd","rip curl","jd sports","tesco","zara","funky trunks","puma","roxy","aldi","asos","mp","mad wave","diana","zone 3","fat face","white stuff","lands end","boss","champion"],"rare":["hollister","urban outfitters","quicksilver","topshop","tyr","primark","boden","lidl","decathlon","uniqlo","boohoo","billabong","accessorize","plt","sainsburys","quiksilver","shein","slazenger","matalan","oneill","missguided","bershka","seafolly","ripcurl","zoggs","funkita","mizuno","aqua sphere","maru","orca","kiefer","solid and striped","bondi born","heidi klein","turbo","hurley","body glove","pour moi","panache","freya","curvy kate","calvin klein","tommy hilfiger","ralph lauren","polo ralph lauren","hugo boss","gucci","versace","ted baker","reebok","under armour","lacoste","jack wills","monsoon"],"deep":["jaked","aquasphere","finis","dolfin","uglies","madwave","huub","zone3","2xu","sporti","jolyn","vilebrequin","orlebar brown","hunza g","triangl","frankies bikinis","melissa odabash","beco","volcom","gottex","calzedonia","tezenis","fantasie","bravissimo","boux avenue","seasalt","jantzen","moschino","fila","ellesse","superdry","joules"],"krill":["nabaiji"]},{"q":"Name a swimming term","short":"Swimming term","mode":"exact","popular":["Lane","Length","Dive"],"krillShow":"Early vertical forearm","plankton":["lane","length","lap","dive","kick","stroke","deep end","shallow end","float","splash","tread water","treading water","tread","swim","pool","swimmer","swimming","swimming pool"],"schooler":["set","final","record","world record","personal best","cool down","deep water","catch","heat","time trial","pull","push off","warm up","im","starting block","kick board","false start","lesson","olympics","blocks","deck","medal","gold medal","breathing","olympic pool","flip turn","swimming lesson","flags","drill","swim cap","badge","diving","negative split","split","pace clock","send off","catch up","catch up drill","long course","short course","tech suit","drag suit","ladder","threshold","kick set","open turn","two hand touch","reaction time","swim off","anchor","lead off","leg","lane line","body roll","rotation","recovery","pull out","stroke rate","stroke count","distance per stroke","critical swim speed","open water","circle swimming","high dive","grab start","track start","lane 4","lane four","wild swimming","cold water swimming"],"rare":["diving board","sprint","touch pad","lane rope","butterfly","relay","butterfly kick","freestyle","front crawl","gala","dolphin kick","podium","swimming gala","pb","chlorine","tumble turn","pool noodle","goggles","glide","medley","individual medley","lifeguard","cramp","poolside","warmup","breaststroke","backstroke","backstroke flags","touchpad","armbands","kickboard","taper","streamline","underwater dolphin kick","breakout","dq","disqualification","disqualified","interval","bilateral breathing","egg beater","scm","pull buoy","paddles","fins","descend","pyramid","15 metre mark","15m mark","shave down","shave and taper","high elbow","flutter kick","scissor kick","whip kick","frog kick","pullout","dps","css","sighting","drafting","pike","lane etiquette","springboard","water polo","synchronised swimming","synchronized swimming","artistic swimming","lido","backstroke start","duck dive","distance badge","aqua aerobics"],"deep":["sendoff","sculling","scull","lcm","scy","jammers","hypoxic","hypoxic set","underwaters","swolf","goggle tan","aquafit"],"krill":["early vertical forearm","evf"]},{"q":"Name a word that rhymes with “swim”","short":"Rhymes with “swim”","mode":"exact","popular":["Gym","Him","Slim"],"krillShow":"Limn","nope":{"swim":"That’s the same word! Nice try."},"plankton":["gym","him","slim","trim","dim","rim","tim","jim","kim"],"schooler":["sim","limb","grim","whim","interim"],"rare":["skim","brim","prim","vim","hymn","shim","scrim","acronym","synonym","pseudonym","seraphim","pilgrim","grimm","slim jim"],"deep":["antonym","homonym","eponym","cherubim","passim"],"krill":["limn"]}],[{"q":"Name something with “pool” in it","short":"Something with “pool”","mode":"contains","popular":["Swimming pool","Liverpool","Pool table"],"krillShow":"Ullapool","needle":"pool","nope":{"pool":"Just “pool” on its own doesn’t count!"},"plankton":["swimming pool","paddling pool","pool table","liverpool","blackpool"],"schooler":["pool house","pool party","pool side","car pool","pool boy","pool ball","rock pool","olympic pool","outdoor pool","indoor pool","diving pool","pool float","gene pool","talent pool","liverpool street","pool shark","pool hall","pool cover","pool lane","pool hall","motor pool","dead pool"],"rare":["pool cleaner","infinity pool","pool cue","plunge pool","pool noodle","whirlpool","kiddie pool","poolside","carpool","hartlepool","cesspool","rockpool","typing pool","tide pool","deadpool","spool","poole","liverpool fc","carpool karaoke","pooling","pooled","football pools","betting pool","whirlpool bath"],"deep":["welshpool","pontypool","pooley bridge"],"krill":["ullapool"],"unlisted":"rare"},{"q":"Name an animal that swims","short":"Animal that swims","mode":"exact","popular":["Fish","Dog","Duck"],"krillShow":"Sloth","nope":{"human":"Technically true. Try a non-human!","swimmer":"Technically true. Try a non-human!","me":"Technically true. Try a non-human!","person":"Technically true. Try a non-human!","mermaid":"Mermaids aren’t real. Probably.","nemo":"Nemo’s a clownfish, so you’re close. Name the actual animal!","starfish":"Starfish crawl rather than swim."},"plankton":["fish","dog","duck","dolphin","shark","whale","swan"],"schooler":["great white","horse","seal","sea lion","great white shark","salmon","puppy","blue whale","turtle","polar bear","frog","sea turtle","killer whale","goose","penguin","beaver","crocodile","tiger","elephant","pig","sea snake","snake","grass snake","ray","rat","water rat","deer","cow","bear","brown bear","cat","fishing cat","water buffalo","buffalo","sea cow"],"rare":["octopus","squid","otter","toad","alligator","labrador","goldfish","jellyfish","eel","hippo","croc","orca","humpback whale","duckling","hippopotamus","tadpole","moose","platypus","manatee","walrus","newt","water vole","vole","puffin","jaguar","sea otter","beluga","beluga whale","anaconda","marine iguana","iguana","salamander","komodo dragon","pelican","seagull","gull","coot","loon","mallard","tuna","cod","trout","piranha","stingray","manta ray","seahorse","lobster","crab","shrimp","prawn","krill","mink","grizzly bear","grizzly","newfoundland","bison","kangaroo","water beetle","diving beetle","koi","carp","pike","sturgeon","swordfish","marlin","barracuda","catfish","mackerel","sardine","anchovy","herring","haddock","minnow","halibut","whale shark","hammerhead","hammerhead shark","tiger shark","basking shark","bull shark","porpoise","emperor penguin","king penguin","cuttlefish","nautilus","sea slug"],"deep":["capybara","axolotl","dugong","narwhal","terrapin","caiman","cormorant","gannet","moorhen","grebe","clownfish","pufferfish","blowfish","angelfish","guppy","plaice","stickleback"],"krill":["sloth"]},{"q":"Name an Olympic swimming event","short":"Olympic event","mode":"event","popular":["100m freestyle","50m freestyle","4x100m freestyle relay"],"krillShow":"50m butterfly (new for LA 2028)"},{"q":"Name a country that’s won Olympic swimming gold","short":"Gold-winning country","mode":"exact","popular":["USA","Australia","Great Britain"],"krillShow":"Suriname (1988)","nope":{"england":"England swims as part of Great Britain at the Olympics. So close!","scotland":"Scotland swims as part of Great Britain at the Olympics. So close!","wales":"Wales swims as part of Great Britain at the Olympics. So close!","northern ireland":"Northern Ireland isn’t its own Olympic team."},"plankton":["usa","us","united states","united states of america","america","team usa","australia","aus","great britain","gb","team gb","britain","uk","united kingdom","china"],"schooler":["canada","france","russia","germany","japan","south africa","east germany","ireland","republic of ireland","brazil","singapore","ukraine","denmark","spain","poland","belgium","south korea","korea","new zealand","mexico","west germany","austria","greece"],"rare":["italy","soviet union","sweden","netherlands","holland","hungary","ussr","lithuania","tunisia","zimbabwe","romania","costa rica","kazakhstan","unified team"],"deep":[],"krill":["suriname"]},{"q":"Name a reason to get out of the pool","short":"Reason to get out","mode":"keywords","popular":["Cold","Tired","Hungry"],"krillShow":"Code brown","plankton":["cold","freez","tired","hungry","starv","finish","done","wrinkl","prune","exhaust"],"schooler":["wee","pee","toilet","loo","cramp","bored","boring","over","end","whistle","lifeguard","goggle","leak","chlorine","eye","sting","thirst"],"rare":["busy","crowd","lane","home","dinner","tea","lunch","breakfast","lesson","cut","plaster","rain","dark","clos","pick","mum","dad","phone","friend","sauna","steam","hot tub","jacuzzi","slide","flume","wave","headache","ear","sun","hair","school","work","bus","train","injur","hurt","pain","ache","late","time","kick","splash","kid","child","baby","dirty","gross","costume","strap","snack","food","eat","shower","sleep","nap","weak","breath"],"deep":["lightning","thunder","storm","sick","vomit","poo","contact","lens","nose","bleed","blood","verruca","jellyfish","shark","period","fight","embarrass","wedgie","dizzy","faint"],"krill":["code brown"]},{"q":"Name a word starting with “aqua”","short":"Starts with “aqua”","mode":"prefix","popular":["Aquarium","Aquamarine","Aquatic"],"krillShow":"Aquafaba","needle":"aqua","nope":{"aqueduct":"So close, but that’s “aque”, not “aqua”!","aqueous":"So close, but that’s “aque”, not “aqua”!"},"plankton":["aquarium","aquamarine","aquatic","aquatics"],"schooler":["aqua","aqua park","aquarius","aquaman","aqua aerobics","aqualung"],"rare":["aquaplaning","aquafresh","aquapark","aquaplane","aquafit","aquaculture","aqua jogging","aqua zumba"],"deep":["aquanaut","aquaphobia","aquavit","aquatint","aquarelle","aqua regia","aquarist","aquascape","aquascaping","aquafarm","aquafina","aqualand","aquaporin","aquarian","aquaria","aquatically","aquajogging","aquabike","aquazumba"],"krill":["aquafaba"],"unlisted":"rare"},{"q":"Name a word containing “swim”","short":"Contains “swim”","mode":"contains","popular":["Swimmer","Swimming","Swimsuit"],"krillShow":"Swimmeret","needle":"swim","nope":{"swim":"Just “swim” on its own doesn’t count!","swimillion":"Nice try, that’s the name of this game!"},"plankton":["swimmer","swimming","swimsuit"],"schooler":["swimming pool","swim team","swimming cap","swimming lesson","swim bag","swim suit","wild swimming"],"rare":["swim cap","swimming costume","swim shorts","swimming trunks","swimwear","swimmingly","swim bladder","swimmers ear","swim fin","synchronised swimming","synchronized swimming"],"deep":["swimathon","swimbladder","swimmable","outswim","swimbait","swimmy","swimfin"],"krill":["swimmeret"],"unlisted":"rare"}],[{"q":"Name a water sport","short":"Water sport","mode":"exact","popular":["Surfing","Diving","Water polo"],"krillShow":"Finswimming","plankton":["swimming","swim","surfing","surf","diving","water polo","sailing","kayaking"],"schooler":["open water","open water swimming","wild swimming","water ski","high diving","artistic swimming","platform diving","jet ski","water skiing","jet skiing","sup","rowing","paddle boarding","stand up paddle boarding","scuba","triathlon","scuba diving","dragon boat racing","dragon boat","free diving","life saving","ice swimming","winter swimming","water basketball"],"rare":["synchronized swimming","springboard diving","canoeing","rafting","white water rafting","aqua aerobics","snorkeling","synchronised swimming","synchro","whitewater rafting","windsurfing","snorkelling","jetski","waterskiing","paddleboarding","stand up paddleboarding","aquafit","underwater hockey","underwater rugby","kite surfing","wake boarding","body boarding","dragon boating","cliff diving","canoe polo","kayak polo","lifesaving","surf lifesaving","tubing","gig rowing","marathon swimming","water volleyball","cave diving","yachting","dinghy sailing","sea kayaking","underwater football"],"deep":["canyoning","kitesurfing","wakeboarding","bodyboarding","coasteering","freediving","parasailing","skimboarding","bodysurfing","wing foiling","foiling","flyboarding","swimrun","aquathlon","spearfishing","powerboat racing"],"krill":["finswimming","fin swimming","octopush"]},{"q":"Name a UK seaside town","short":"Seaside town","mode":"exact","popular":["Brighton","Blackpool","Bournemouth"],"krillShow":"Walberswick","plankton":["brighton","blackpool","bournemouth","newquay","scarborough","skegness","skeggy","weymouth"],"schooler":["hastings","weston","weston super mare","st ives","saint ives","southend","southend on sea","great yarmouth","yarmouth","falmouth","whitby","eastbourne","torquay","worthing","margate","morecambe","folkestone","llandudno","wells next the sea","wells","beer","deal"],"rare":["cromer","lowestoft","ramsgate","clacton","clacton on sea","bridlington","exmouth","whitstable","padstow","felixstowe","bognor","tenby","paignton","bognor regis","hunny","southwold","hunstanton","lyme regis","port isaac","robin hoods bay","southport","dartmouth","seaton","sandown","ryde","rye","camber","dover","whitley bay","aberystwyth","mumbles","oban","north berwick"],"deep":["sheringham","aldeburgh","frinton on sea","frinton","broadstairs","salcombe","fowey","bude","woolacombe","brixham","saltburn","saltburn by the sea","bamburgh","tynemouth","saundersfoot","abersoch","portrush","mundesley","heacham","caister","gorleston","dunwich","orford","mousehole","st mawes","polperro","tintagel","ilfracombe","lynmouth","sidmouth","budleigh salterton","swanage","studland","lymington","ventnor","shanklin","cowes","herne bay","staithes","filey","seahouses","cleethorpes","mablethorpe","lytham st annes","lytham","st annes","barmouth","rhyl","ballycastle"],"krill":["walberswick"]},{"q":"Name a river","short":"River","mode":"exact","popular":["Thames","Nile","Amazon"],"krillShow":"Granta (the Cam’s other name)","core":"river","plankton":["thames","nile","amazon","mississippi","seine"],"schooler":["jordan","colorado","cam","hudson","rio grande","trent","shannon","clyde","avon","rhine","wear","isis","don","test","murray","darling","st lawrence","missouri","ohio","columbia"],"rare":["tyne","danube","tay","severn","ganges","volga","yangtze","mersey","tiber","ouse","nene","wye","tamar","medway","tees","exe","dart","mekong","congo","tigris","euphrates","indus","loire","elbe","tweed","dee","derwent","aire","lune","eden","lark","fal","yukon","niger","limpopo","rhone","po","arno","ob","lena","mackenzie"],"deep":["great ouse","cherwell","zambezi","liffey","spey","wharfe","ribble","stour","waveney","yare","bure","little ouse","itchen","windrush","orinoco","douro","tagus","dnieper","yenisei","amur","brahmaputra","irrawaddy"],"krill":["granta"]},{"q":"Name a place to swim that isn’t a pool","short":"Not a pool","mode":"exact","popular":["Sea","Lake","River"],"krillShow":"Cenote","plankton":["sea","ocean","lake","river","beach"],"schooler":["open water","bath","canal","pond","reservoir","hot tub","bath tub","hot spring","rock pool","stream","creek","swimming hole","dead sea","river cam","cam","jesus green","bay","mere"],"rare":["quarry","waterfall","loch","bathtub","lagoon","jacuzzi","lido","tarn","fjord","thermal spring","tidal pool","cove","harbour","weir","mill pond","brook","hampstead ponds","hampstead heath","hampstead heath ponds","ladies pond","serpentine","estuary","gorge","blue lagoon","oasis","flooded quarry"],"deep":["millpond","grantchester meadows","grantchester"],"krill":["cenote"]},{"q":"Name something that floats","short":"Something that floats","mode":"exact","popular":["Boat","Duck","Lilo"],"krillShow":"Pumice","plankton":["boat","duck","rubber duck","lilo","ship","ball","leaf","float"],"schooler":["ice","wood","apple","beach ball","bottle","plastic","cloud","log","life jacket","plastic bottle","arm bands","bubble","rubber ring","balloon","swan","yacht","cork","orange","oil","lemon","banana","egg","life ring","aircraft carrier","cruise ship"],"rare":["feather","lily pad","sponge","canoe","raft","noodle","pool noodle","iceberg","inflatable","kayak","buoy","dinghy","surfboard","armbands","lifejacket","paddleboard","kickboard","coconut","ice cube","marshmallow","ping pong ball","driftwood","wax","candle","polystyrene","styrofoam","helium balloon","hot air balloon","astronaut","blimp","zeppelin","airship","foam","seaweed","kelp","rotten egg","diet coke","bamboo","cucumber","watermelon","pumpkin","sea otter","jellyfish","lifeboat","submarine"],"deep":["balsa wood","balsa","lifebuoy","duckweed"],"krill":["pumice"]},{"q":"Name something you’d find on a beach","short":"On the beach","mode":"exact","popular":["Sand","Shells","Seaweed"],"krillShow":"Mermaid’s purse","plankton":["sand","shells","shell","seashells","seaweed","rocks","pebbles","seagull","gull","towel","sea","waves","water","sun"],"schooler":["people","children","kids","dog","boat","beach ball","rock pool","plastic","ice cream","sun cream","deck chair","chips","sand castle","fish and chips","sandwich","bucket","tourists","umbrella","rubbish","pier","beach hut","picnic","crab","sea glass","message in a bottle","seal","crazy golf","egg case","treasure","tide","tide line"],"rare":["sunglasses","litter","donkey","swimmers","dunes","spade","sand dunes","surfer","sunscreen","footprints","bucket and spade","jellyfish","flip flops","lifeguard","starfish","surfboard","driftwood","parasol","sandcastle","sun lounger","windbreak","deckchair","suncream","cuttlefish bone","razor clam","razor shell","worm casts","barnacles","mussels","oysters","fossils","kite","metal detector","candy floss","sandy sandwich","lighthouse","lifeboat","punch and judy","wetsuit","shark egg","sea urchin","anemone","sea anemone","coral","kelp","shipwreck","beach volleyball","frisbee","99 flake","flake","seal pup","tern","puffin","moat"],"deep":["cuttlebone","groyne","lugworm","limpets","periwinkles","cockles","ammonite","marram grass","candyfloss","windsurfer","bodyboard","bladderwrack","samphire","oystercatcher"],"krill":["mermaids purse"]},{"q":"Name a swimming club in England that competes at nationals","short":"English club","mode":"exact","popular":["Loughborough","Bath","Stockport Metro"],"krillShow":"Swindon Dolphin","core":"club","plankton":["loughborough","loughborough university","bath","team bath","university of bath","city of sheffield","sheffield","stockport metro","stockport","nova centurion","nova","city of manchester","manchester","co leeds","city of leeds","leeds","millfield"],"schooler":["liverpool","city of liverpool","newcastle","titans","newcastle swim team","swiss cottage","plymouth","norwich","portsmouth","camden","norwich swan","ipswich","camden swiss cottage","city of peterborough","peterborough","guildford city","guildford","city of birmingham","birmingham","city of oxford","oxford","reading"],"rare":["barnet","huntingdon","plymouth leander","ellesmere college","ellesmere","ellesmere college titans","huntingdon piranhas","repton","st neots","saint neots","st neots swans","copthall","barnet copthall","portsmouth northsea","northsea","derventio excel","derventio","wycombe district","wycombe","hatfield","kings lynn","stingrays","milton keynes","chelmsford","exeter city","exeter","swindon","warrington warriors","warrington","trafford metro","trafford","city of coventry","coventry","leicester sharks","leicester","team southampton","southampton"],"deep":["beckenham","kings lynn stingrays","bracknell and wokingham","bracknell","wokingham","bristol henleaze","henleaze"],"krill":["swindon dolphin"],"special":["city of cambridge","cambridge","cocsc","cocs","coc","cambridge university","city of cambridge swimming club"]}],[{"q":"Name a sea or ocean","short":"Sea or ocean","mode":"exact","core":"sea","popular":["Atlantic","Pacific","Mediterranean"],"krillShow":"Lincoln Sea","plankton":["atlantic ocean","pacific ocean","indian ocean","arctic ocean","mediterranean sea","north sea","atlantic","pacific","mediterranean"],"schooler":["southern ocean","antarctic ocean","red sea","black sea","caribbean sea","irish sea","dead sea","baltic sea","caspian sea","arabian sea","english channel"],"rare":["aegean sea","adriatic sea","celtic sea","south china sea","east china sea","coral sea","tasman sea","bering sea","sea of japan","norwegian sea","barents sea","ionian sea","tyrrhenian sea","ligurian sea","sargasso sea","yellow sea","java sea","labrador sea","greenland sea","white sea","sea of marmara","philippine sea","salish sea","sea of galilee","beaufort sea","timor sea","arafura sea","sea of cortez","gulf of mexico","persian gulf","bay of biscay","bay of bengal"],"deep":["sea of okhotsk","weddell sea","ross sea","sulu sea","celebes sea","banda sea","kara sea","laptev sea","chukchi sea","east siberian sea","alboran sea","balearic sea","wadden sea","sea of azov","andaman sea","bellingshausen sea","amundsen sea","scotia sea","solomon sea","molucca sea","flores sea","savu sea","sea of the hebrides","hebridean sea","sea of crete","levantine sea","thracian sea","sea of japan"],"krill":["lincoln sea","bismarck sea","halmahera sea"]},{"q":"Name a fictional character who lives in water","short":"Fictional water character","mode":"exact","popular":["Nemo","Ariel","SpongeBob"],"krillShow":"Bubble Bass","plankton":["nemo","ariel","spongebob","spongebob squarepants","the little mermaid","little mermaid","dory"],"schooler":["sebastian","flounder","squidward","squidward tentacles","patrick","patrick star","mr krabs","ursula","crush","marlin","aquaman","gill","bruce","jaws","moby dick","loch ness monster","nessie","triton","king triton","sandy cheeks","sandy","plankton","sheldon plankton","squirt"],"rare":["hank","destiny","bailey","pearl","mrs puff","gary","gary the snail","larry the lobster","kraken","davy jones","poseidon","neptune","creature from the black lagoon","gill man","namor","mera","ponyo","flipper","willy","free willy","captain nemo","peach","jacques","bloat","gurgle","deb","tamatoa","luca","alberto","flotsam","jetsam","calypso","the sea witch","sea witch","madison"],"deep":["squilliam","mermaid man","barnacle boy","man ray","karen","flying dutchman","cthulhu","aquagirl","attina","arista","andrina","adella","alana","aquata","fred","fishmonger","jabberjaw","sharkboy","splash","bubbles","tank","the tank gang","sheldon","bob the jellyfish"],"krill":["bubble bass","squilliam fancyson"]},{"q":"Name a type of fish","short":"Type of fish","mode":"exact","popular":["Salmon","Cod","Goldfish"],"krillShow":"Barreleye","plankton":["salmon","cod","tuna","goldfish","shark","clownfish","fish"],"schooler":["trout","haddock","mackerel","sardine","carp","pike","swordfish","piranha","eel","plaice","sole","bass","sea bass","catfish","herring","anchovy","koi","angelfish","pufferfish","blowfish","stingray","seahorse","halibut","perch","tilapia","guppy","betta","minnow"],"rare":["barracuda","marlin","sturgeon","monkfish","turbot","john dory","hake","pollock","whiting","bream","sea bream","grouper","snapper","red snapper","mahi mahi","lionfish","parrotfish","triggerfish","flounder","mullet","roach","tench","chub","dace","rudd","zander","gudgeon","stickleback","sailfish","wahoo","bonito","sprat","pilchard","kipper","arctic char","char","grayling","tarpon","snook","cichlid","tetra","neon tetra","molly","platy","gourami","discus","oscar","zebrafish","danio","skate","ray","manta ray","catshark","dogfish","whitebait"],"deep":["oarfish","sunfish","ocean sunfish","mola mola","anglerfish","lanternfish","hatchetfish","coelacanth","lungfish","bichir","arowana","arapaima","gar","alligator gar","mudskipper","blobfish","frogfish","stonefish","scorpionfish","wrasse","cuckoo wrasse","goby","blenny","dragonet","lumpsucker","wolffish","ling","tusk","megrim","dab","brill","gurnard","moonfish","remora","viperfish","fangtooth","hagfish","lamprey","pipefish","sea dragon","leafy sea dragon","archerfish","flying fish"],"krill":["barreleye","opah"]},{"q":"Name a word that rhymes with “pool”","short":"Rhymes with “pool”","mode":"exact","popular":["Cool","School","Rule"],"krillShow":"Istanbul","plankton":["cool","school","rule","fool","tool"],"schooler":["drool","stool","mule","spool","ghoul","fuel","cruel","jewel","duel","yule","who'll","you'll"],"rare":["molecule","ridicule","minuscule","vestibule","liverpool","blackpool","hartlepool","carpool","whirlpool","cesspool","misrule","overrule","preschool","homeschool","home school","boarding school","april fool","toadstool","footstool","tulle","joule","mewl","crewel","retool"],"deep":["reticule","granule","capsule","ferrule","module","nodule","globule","ampoule","majuscule","virgule","kabul","welshpool","pontypool","ullapool","gramercy"],"krill":["istanbul"]},{"q":"Name a drink you’d want after swimming","short":"Drink after swimming","mode":"exact","popular":["Water","Hot chocolate","Tea"],"krillShow":"Beef tea","plankton":["water","hot chocolate","tea","juice"],"schooler":["lucozade","squash","orange juice","apple juice","milk","coffee","smoothie","milkshake","powerade","gatorade","coke","coca cola","lemonade","protein shake","sports drink","energy drink","cola","fanta","sprite","ribena","hot water","chocolate milk","isotonic drink","electrolytes","iced tea","ice tea","diet coke","pepsi"],"rare":["horlicks","ovaltine","hot squash","hot ribena","oat milk","yazoo","frijj","nesquik","capri sun","fruit shoot","vimto","irn bru","dr pepper","red bull","monster","kombucha","coconut water","recovery shake","tango","robinsons","j2o","appletiser","prime","oasis","volvic","evian","latte","cappuccino","green tea","peppermint tea","chai","matcha","bubble tea","hot milk","warm milk","slush","slushie","tropicana"],"deep":["bovril","cup a soup","soup","oxo","bone broth","cocoa","bournvita","milo","cordial","dandelion and burdock","ginger beer","tomato juice","beetroot juice","cherry juice","tart cherry juice","yakult","kefir","lassi","horchata","pickle juice","chlorine"],"krill":["beef tea","barley water"]},{"q":"Name an island","short":"Island","mode":"exact","popular":["Hawaii","Jamaica","Ireland"],"krillShow":"Surtsey","plankton":["hawaii","jamaica","ireland","iceland","sicily","bali","majorca","mallorca","ibiza","crete","isle of wight","madagascar","greenland","tenerife"],"schooler":["cyprus","malta","corfu","rhodes","santorini","mykonos","sardinia","corsica","capri","barbados","cuba","fiji","tahiti","maldives","mauritius","sri lanka","japan","new zealand","tasmania","borneo","java","sumatra","isle of man","jersey","guernsey","skye","isle of skye","anglesey","lanzarote","gran canaria","fuerteventura","menorca","minorca","madeira","zakynthos","zante","kos","phuket","singapore","hong kong","manhattan","long island","staten island","alcatraz","easter island","galapagos","st lucia","antigua","bermuda","bahamas","puerto rico","trinidad","tobago","honshu","taiwan","great britain","newfoundland","vancouver island","prince edward island"],"rare":["lundy","arran","islay","mull","orkney","shetland","lewis","harris","iona","jura","holy island","lindisfarne","st michaels mount","brownsea island","scilly","isles of scilly","tresco","st marys","alderney","sark","herm","rathlin","aran islands","achill","valentia","bornholm","gotland","aland","faroe islands","lofoten","svalbard","spitsbergen","elba","ischia","procida","lampedusa","pantelleria","gozo","comino","hvar","brac","korcula","krk","kefalonia","lefkada","ithaca","naxos","paros","hydra","aegina","symi","karpathos","lesbos","chios","samos","thassos","skiathos","skopelos","aruba","curacao","bonaire","grenada","dominica","martinique","guadeloupe","st kitts","nevis","montserrat","anguilla","barbuda","turks and caicos","cayman islands","grand cayman","zanzibar","seychelles","reunion","comoros","socotra","bora bora","moorea","samoa","tonga","vanuatu","new caledonia","guam","okinawa","hokkaido","kyushu","shikoku","jeju","hainan","lombok","komodo","sulawesi","new guinea","papua","ellesmere island","baffin island","cape breton","nantucket","marthas vineyard","key west","maui","oahu","kauai","molokai","lanai","fraser island","kangaroo island","rottnest","phillip island","stewart island","falklands","falkland islands","south georgia","st helena","ascension island","pitcairn","christmas island","norfolk island","lord howe island","formentera","la gomera","la palma","el hierro","sao miguel","azores","cape verde","robben island","mont saint michel","canvey island","hayling island","sheppey","isle of sheppey","mersea","mersea island","foulness","portsea","isle of portland"],"deep":["tristan da cunha","st kilda","foula","fair isle","rockall","ailsa craig","bass rock","inchcolm","staffa","eigg","rum","canna","muck","coll","tiree","colonsay","gigha","barra","vatersay","mingulay","unst","yell","fetlar","papa westray","westray","hoy","stroma","skokholm","skomer","ramsey island","bardsey","caldey","puffin island","hilbre","steep holm","flat holm","burgh island","looe island","samson","bryher","st agnes","lihou","brecqhou","jethou","heligoland","nauru","tuvalu","kiribati","niue","tokelau","palau","yap","chuuk","kosrae","pohnpei","bouvet island","heard island","kerguelen","jan mayen","north sentinel island","sentinel island","snake island","tromelin","clipperton","chatham islands","cocos islands"],"krill":["surtsey","ilha da queimada grande"]},{"q":"Name something you’d hear at a swimming pool","short":"Heard at the pool","mode":"keywords","popular":["Splashing","Whistles","Screaming"],"krillShow":"Marco Polo","plankton":["splash","whistle","scream","shout","laugh","water"],"schooler":["no running","running","lifeguard","hand dryer","dryer","echo","cry","music","announce","tannoy","diving board","board","flip flop","flipflop","chatter","talk","kid","children","shower","swimmer","yell","noise"],"rare":["buzzer","beep","starting gun","start","gun","lane rope","rope","locker","drain","gurgl","wave","klaxon","alarm","aqua aerobic","instructor","coach","lesson","clap","cheer","filter","pump","vending","cough","sneez","sniff","slap","belly flop","bellyflop","bomb","cannonball","ripple","drip","trickle","slide","flume","inflatable","squeak","footstep","door","turnstile","phone","ringtone","radio","speaker","song","giggle","sing","swear","bubble","goggle","cap","kick","tumble","touch pad","stopwatch","timer","countdown","everybody out","out of the pool","adult","parent","mum","dad","baby","toddler","argu"],"deep":["lap counter","pool robot","robot","pool cleaner","verruca","teeth","silence","hum","hiss","chlorine"],"krill":["marco polo","marco"]}],[{"q":"Name a type of boat","short":"Type of boat","mode":"exact","popular":["Speedboat","Yacht","Canoe"],"krillShow":"Fluyt","plankton":["speedboat","sailboat","yacht","canoe","kayak","rowing boat","ship","ferry","boat"],"schooler":["dinghy","raft","cruise ship","fishing boat","pedalo","narrowboat","narrow boat","barge","gondola","catamaran","lifeboat","tugboat","tug","submarine","jet ski","paddle steamer","steamboat","houseboat","pirate ship","warship","aircraft carrier","container ship","tanker","oil tanker","hovercraft","rib","inflatable","pontoon","punt","rowboat","motorboat","sailing boat","trawler","longboat","viking ship","galleon","battleship","destroyer","frigate","cruiser","coracle","dugout canoe","cruise liner"],"rare":["trimaran","schooner","clipper","ketch","sloop","yawl","junk","dhow","sampan","felucca","outrigger","outrigger canoe","longtail boat","banana boat","pedal boat","airboat","hydrofoil","icebreaker","dredger","roro","ro ro","cargo ship","bulk carrier","liner","ocean liner","tall ship","brigantine","brig","corvette","minesweeper","landing craft","u boat","lugger","cutter","launch","tender","water taxi","vaporetto","drakkar","trireme","galley","carrack","caravel","man of war","ironclad","dreadnought","surf ski","scull","dragon boat","swan boat","bateau mouche","shikara","cog","knarr","umiak","barque","bark","windjammer","zodiac","smack","coble","bumboat","superyacht","super yacht","gunboat","torpedo boat","patrol boat","pilot boat","fireboat"],"deep":["xebec","polacca","pinnace","shallop","hoy","keelboat","flatboat","wherry","norfolk wherry","gig","pilot gig","curragh","currach","faering","proa","waka","vaka","bangka","jangada","reed boat","caique","gulet","tartane","nef","hulk","snow","galiot","tjalk","praam","kettuvallam","thames sailing barge","sailing barge","junk rig"],"krill":["fluyt","bilander"]},{"q":"Name a film set at sea or underwater","short":"Film at sea","mode":"exact","core":"title","popular":["Finding Nemo","Titanic","Jaws"],"krillShow":"The Cruel Sea","plankton":["finding nemo","titanic","jaws","the little mermaid","little mermaid","moana","pirates of the caribbean","finding dory"],"schooler":["aquaman","the meg","meg","life of pi","waterworld","the spongebob movie","spongebob movie","the spongebob squarepants movie","shark tale","ponyo","the perfect storm","perfect storm","cast away","master and commander","the abyss","abyss","poseidon","the poseidon adventure","captain phillips","deepwater horizon","the life aquatic","moby dick","in the heart of the sea","47 meters down","47 metres down","the shallows","open water","deep blue sea","the hunt for red october","hunt for red october","crimson tide","das boot","u 571","k 19","battleship","dunkirk","all is lost","kon tiki","avatar the way of water","avatar 2","the way of water","luca","free willy","splash","aquamarine","the sea beast","sea beast","pirates of the caribbean the curse of the black pearl","curse of the black pearl","dead mans chest","at worlds end","on stranger tides","dead men tell no tales"],"rare":["the guardian","adrift","the reef","the deep","sphere","leviathan","deepstar six","underwater","the black demon","meg 2","meg 2 the trench","piranha","piranha 3d","deep rising","twenty thousand leagues under the sea","20000 leagues under the sea","the boat that rocked","mutiny on the bounty","the bounty","captain blood","treasure island","muppet treasure island","the pirates band of misfits","ice age continental drift","surfs up","the blue lagoon","blue lagoon","white squall","the finest hours","greyhound","the big blue","le grand bleu","the spy who loved me","thunderball","flipper","orca","the cove","blackfish","my octopus teacher","chasing coral","oceans","wakanda forever","black panther wakanda forever","the little mermaid 2","overboard","swiss family robinson","the old man and the sea","captains courageous","pirates","cutthroat island","vikings","kon-tiki"],"deep":["lifeboat","a night to remember","in which we serve","sink the bismarck","the caine mutiny","dead calm","the lighthouse","triangle","atlantis the lost empire","sanctum","virus","below","the wreck of the mary deare","the crimson pirate","das boot","the hunt","the sea hawk","jason and the argonauts","raise the titanic","the cay","the sea wolf","billy budd","the bedford incident","run silent run deep","ice station zebra","operation petticoat","down periscope","the land that time forgot"],"krill":["the cruel sea","knife in the water"]},{"q":"Name a word starting with “sea”","short":"Starts with “sea”","mode":"prefix","needle":"sea","popular":["Seaside","Seahorse","Seaweed"],"krillShow":"Seaborgium","plankton":["seaside","seahorse","sea horse","seaweed","seagull","season","seat","seal"],"schooler":["seashell","sea shell","seafood","search","seabed","seabird","seaport","seasick","seasickness","seashore","seaplane","sea salt","seasalt","seaworld","sea world","seam","seasoning","seated","seating","sear","sealion","sea lion","seatbelt","seat belt","seawater","seawall","seaman","seasons","seals","seafront","sea urchin","seattle","sea level"],"rare":["seamstress","seasonal","seasoned","searing","searchlight","sea shanty","seashanty","seafarer","seafaring","seaworthy","seaward","seaboard","seadog","sea dog","seamless","seamy","seaborne","seagrass","sea cucumber","seacucumber","sealant","sealskin","seance","seasider","sea star","sea anemone","sea otter","sea turtle","sea bass","seagrass","seascape","sea breeze"],"deep":["seaquake","seakale","sea kale","seacock","seamount","seastead","seasteading","seaton","seaford","seaham","seahouses","seagram","seabiscuit","searcher","seamark","seaway","seabeast","sea monkey","sea monkeys","sea pen","sea squirt","seabream"],"krill":["seaborgium","seaxe"],"unlisted":"rare"},{"q":"Name an Olympic sport that isn’t in the pool","short":"Olympic sport (not in the pool)","mode":"exact","popular":["Athletics","Football","Gymnastics"],"krillShow":"Tug of war","plankton":["athletics","running","football","soccer","gymnastics","tennis","basketball","cycling"],"schooler":["rowing","sailing","canoeing","kayaking","hockey","field hockey","rugby","rugby sevens","boxing","judo","taekwondo","fencing","archery","shooting","volleyball","beach volleyball","badminton","table tennis","ping pong","weightlifting","wrestling","equestrian","horse riding","triathlon","golf","handball","skateboarding","surfing","climbing","sport climbing","rock climbing","breaking","breakdancing","bmx","mountain biking","marathon","sprinting","sprint","high jump","long jump","javelin","pole vault","hurdles","shot put","discus","hammer","hammer throw","decathlon","heptathlon","baseball","softball","dressage","showjumping","show jumping","eventing","trampoline","trampolining","rhythmic gymnastics"],"rare":["modern pentathlon","pentathlon","canoe slalom","kayak cross","marathon swimming","open water swimming","10k swim","karate","cricket","lacrosse","flag football","squash","triple jump","race walking","racewalking","steeplechase","keirin","omnium","madison","team pursuit","sabre","epee","foil","greco roman wrestling","freestyle wrestling","windsurfing","kitesurfing","kite foiling","bmx freestyle","road cycling","track cycling","3x3 basketball","canoe sprint","relay","4x100 relay"],"deep":["rope climbing","croquet","polo","rackets","jeu de paume","real tennis","motorboating","powerboating","basque pelota","pelota","roque","art competitions","standing long jump","club swinging"],"krill":["tug of war","live pigeon shooting"],"nope":{"diving":"Diving happens in the pool! Try another.","water polo":"Water polo is in the pool! Try another.","artistic swimming":"That one’s in the pool! Try another.","synchronised swimming":"That one’s in the pool! Try another.","synchronized swimming":"That one’s in the pool! Try another.","swimming":"That’s the pool one! Try another."}},{"q":"Name a type of shark","short":"Type of shark","mode":"exact","core":"shark","popular":["Great white","Hammerhead","Whale shark"],"krillShow":"Ninja lanternshark","plankton":["great white","great white shark","hammerhead","hammerhead shark","tiger shark","whale shark","bull shark"],"schooler":["basking shark","mako","mako shark","shortfin mako","blue shark","nurse shark","lemon shark","reef shark","blacktip","blacktip reef shark","whitetip","oceanic whitetip","thresher","thresher shark","megalodon","dogfish","angel shark","angelshark","greenland shark","goblin shark","zebra shark","leopard shark"],"rare":["wobbegong","porbeagle","cookiecutter shark","cookie cutter shark","megamouth","megamouth shark","sand tiger","sand tiger shark","bronze whaler","catshark","bamboo shark","epaulette shark","horn shark","port jackson shark","silky shark","dusky shark","spinner shark","sandbar shark","sixgill","sixgill shark","bluntnose sixgill","sevengill","frilled shark","salmon shark","spurdog","spiny dogfish","tope","smooth hound","school shark","gummy shark","sleeper shark","pacific sleeper shark","grey reef shark","gray reef shark","whitetip reef shark","swell shark","carpet shark","crocodile shark"],"deep":["lantern shark","lanternshark","velvet belly lanternshark","pygmy shark","dwarf lanternshark","kitefin shark","gulper shark","tasselled wobbegong","bigeye thresher","pelagic thresher","galapagos shark","caribbean reef shark","sicklefin lemon shark","ganges shark","river shark","speartooth shark","pocket shark","viper dogfish","bramble shark","prickly shark","roughshark","angular roughshark","sharpnose sevengill","broadnose sevengill","nervous shark","tawny nurse shark","blind shark","necklace carpetshark"],"krill":["ninja lanternshark","pyjama shark","pajama shark"]},{"q":"Name a lake","short":"Lake","mode":"exact","core":"lake","popular":["Loch Ness","Windermere","Lake Geneva"],"krillShow":"Lake Vostok","plankton":["loch ness","ness","windermere","lake windermere","lake geneva","geneva","lake como","como","lake superior","superior","lake victoria","victoria"],"schooler":["lake garda","garda","lake michigan","michigan","lake erie","erie","lake ontario","ontario","lake huron","huron","lake baikal","baikal","lake titicaca","titicaca","lake tahoe","tahoe","dead sea","lake lucerne","lucerne","lake constance","constance","bala lake","lake bala","loch lomond","coniston","coniston water","ullswater","derwentwater","derwent water","lake tanganyika","tanganyika","lake malawi","malawi","caspian sea","lake placid","placid","lake louise","louise","lake maggiore","maggiore","lake balaton","balaton","lake bled","bled","great salt lake","great salt","lake eyre","lough neagh","crater lake","crater","lake nasser","nasser","lake mead","mead"],"rare":["buttermere","wastwater","grasmere","rydal water","rydal","thirlmere","haweswater","bassenthwaite","bassenthwaite lake","crummock water","crummock","ennerdale water","ennerdale","loweswater","elterwater","loch tay","loch awe","loch katrine","loch morar","loch earn","rutland water","rutland","grafham water","grafham","kielder water","kielder","llyn tegid","llyn padarn","llyn peris","lough erne","lough corrib","lough derg","lake annecy","annecy","lake zurich","zurich","lake neuchatel","neuchatel","lake ohrid","ohrid","lake ladoga","ladoga","lake onega","onega","lake vanern","vanern","lake vattern","vattern","lake inari","lake saimaa","saimaa","lake toba","toba","lake kivu","kivu","lake chad","chad","lake turkana","turkana","lake volta","volta","lake nicaragua","lake malaren","lake taupo","taupo","lake wakatipu","wakatipu","lake pukaki","pukaki","lake tekapo","tekapo","lake winnipeg","winnipeg","great bear lake","great slave lake","lake okeechobee","okeechobee","lake champlain","champlain","lake powell","powell","lake lugano","lugano","lake orta","lake iseo","hallstatt","lake hallstatt","konigssee","plitvice","plitvice lakes","lake hillier","hillier","lake retba","retba","aral sea","lake qinghai","qinghai","dal lake","lake kawaguchi","lake ashi","lake biwa","biwa","lake geneva switzerland"],"deep":["lake natron","natron","lake nyos","nyos","lake karachay","spotted lake","abraham lake","lake abraham","five flower lake","moraine lake","moraine","peyto lake","peyto","lake bosumtwi","tonle sap","inle lake","inle","lake sevan","sevan","lake van","lake urmia","urmia","issyk kul","lake balkhash","balkhash","lake khanka","manasarovar","lake manasarovar","lake nakuru","nakuru","lake naivasha","naivasha","loch coruisk","llyn y fan fach","malham tarn","tarn hows","blea tarn","stickle tarn","red tarn","llyn cau","lake vyrnwy","vyrnwy","talkin tarn","semerwater"],"krill":["vostok","lake vostok","lake chargoggagoggmanchauggagoggchaubunagungamaugg","chargoggagoggmanchauggagoggchaubunagungamaugg"]},{"q":"Name an excuse to skip swimming training","short":"Excuse to skip training","mode":"keywords","popular":["Tired","Ill","Homework"],"krillShow":"Mercury is in retrograde","plankton":["tired","ill","sick","homework","cold","poorly"],"schooler":["forgot","goggle","kit","costume","injur","hurt","busy","exam","revision","revise","period","rain","late","weather","headache","ache","sore","cough","flu","covid","lift","car","traffic","dentist","doctor","appointment","test"],"rare":["hair","wash","fake tan","tan","nail","verruca","party","birthday","wedding","holiday","plan","family","dinner","mum","dad","broke","chlorine","allerg","ear","eye","cramp","shoulder","knee","migraine","snow","ice","dark","freez","lazy","sleep","overslept","alarm","slept","tutor","lesson","school","concert","show","rehearsal","match","game","netball","hockey","football","work","shift","job","train","bus","puncture","bike","tyre","boyfriend","girlfriend","date","film","cinema","netflix","gym","rest","recover","taper","mock","coursework","deadline","essay","grandma","grandparent","nan","granny","ate","dog","cat"],"deep":["the dog ate","dog ate","hamster","vet","braid","extension","lash","spray tan","tattoo","piercing","haircut","prom","ball","festival","gig","christmas","new year","pancake","moon","horoscope","star sign","vibe","aura","too early","5am","five am","frozen","polar","global warming","shark","jellyfish","existential","zombie","alien"],"krill":["retrograde","mercury"]}],[{"q":"Name a seabird","short":"Seabird","mode":"exact","popular":["Seagull","Puffin","Pelican"],"krillShow":"Cahow (Bermuda petrel)","plankton":["seagull","gull","puffin","pelican","albatross","penguin"],"schooler":["cormorant","gannet","tern","herring gull","kittiwake","guillemot","razorbill","fulmar","shag","frigatebird","frigate bird","booby","blue footed booby","skua","petrel","storm petrel","shearwater","auk","great auk","oystercatcher","sandpiper","plover","curlew","osprey","sea eagle","white tailed eagle","avocet","eider","eider duck","black headed gull","heron","egret","swan","goose","duck"],"rare":["manx shearwater","arctic tern","little tern","sandwich tern","common tern","great skua","bonxie","arctic skua","black guillemot","little auk","northern fulmar","lesser black backed gull","great black backed gull","common gull","glaucous gull","iceland gull","mediterranean gull","little gull","sabines gull","ivory gull","wandering albatross","black browed albatross","laysan albatross","tropicbird","red billed tropicbird","white tailed tropicbird","noddy","brown noddy","sooty tern","magnificent frigatebird","brown pelican","australian pelican","great white pelican","emperor penguin","king penguin","rockhopper penguin","gentoo penguin","adelie penguin","macaroni penguin","humboldt penguin","little penguin","fairy penguin","african penguin","galapagos penguin","northern gannet","cape gannet","red footed booby","masked booby","flightless cormorant","european shag","common murre","murre","tufted puffin","horned puffin","atlantic puffin","dovekie","prion","giant petrel","wilsons storm petrel","leachs storm petrel","diving petrel","phalarope","red necked phalarope","grey phalarope","turnstone","ruddy turnstone","knot","red knot","sanderling","dunlin","purple sandpiper","redshank","greenshank","godwit","bar tailed godwit","whimbrel","ringed plover","kentish plover","scoter","common scoter","long tailed duck","merganser","red breasted merganser","brent goose","shelduck","loon","great northern diver","red throated diver","black throated diver","grebe","great crested grebe","skimmer","black skimmer"],"deep":["rhinoceros auklet","auklet","ancient murrelet","murrelet","marbled murrelet","cassins auklet","crested auklet","parakeet auklet","whiskered auklet","least auklet","thick billed murre","kittlitzs murrelet","fea's petrel","feas petrel","zinos petrel","kermadec petrel","westland petrel","chatham albatross","amsterdam albatross","short tailed albatross","waved albatross","royal albatross","sooty albatross","light mantled albatross","kelp gull","dolphin gull","swallow tailed gull","lava gull","relict gull","heermanns gull","rosss gull","aleutian tern","black noddy","white tern","fairy tern","guanay cormorant","spectacled eider","steller's eider"],"krill":["cahow","bermuda petrel","inca tern"]},{"q":"Name a Summer Olympics host city","short":"Olympic host city","mode":"exact","popular":["London","Paris","Tokyo"],"krillShow":"St Louis (1904)","plankton":["london","paris","tokyo","beijing","rio","rio de janeiro","los angeles","la","sydney"],"schooler":["athens","atlanta","barcelona","seoul","moscow","munich","mexico city","montreal","berlin"],"rare":["rome","melbourne","brisbane"],"deep":["helsinki","amsterdam","antwerp","stockholm"],"krill":["st louis","saint louis"]},{"q":"Name a word containing “fin”","short":"Contains “fin”","mode":"contains","needle":"fin","popular":["Finish","Find","Finger"],"krillShow":"Finnan haddie","plankton":["finish","find","fine","finger","final","finland","dolphin"],"schooler":["finance","finally","finished","infinity","define","refine","confine","fins","finch","fingernail","finale","finalist","financial","finesse","finn","finnish","finder","griffin","muffin","puffin","coffin","elfin","tiffin","boffin","definite","definitely","definition","infinite","affinity","refinery","dolphins","fine art","finishing line","finish line","shark fin"],"rare":["finagle","finial","finicky","finite","finery","chaffinch","goldfinch","bullfinch","greenfinch","hawfinch","finnegan","finsbury","finchley","finsbury park","finisterre","cape finisterre","fingal","fingals cave","fingerprint","finlay","finley","finlandia","finnmark","fino","paraffin","baffin","baffin island","mcmuffin","dauphin","finned","finback","finfoot","fin whale","fingertip","fingerless","finest","redefine","unrefined","confines","superfine"],"deep":["finickity","finitude","infinitude","affine","finocchiona","raffinose","fingle","finnan","griffindor"],"krill":["finnan haddie","infinitesimal"],"unlisted":"rare","nope":{"fin":"Just “fin” on its own doesn’t count! Try another."}},{"q":"Name something a lifeguard has","short":"Lifeguard kit","mode":"exact","popular":["Whistle","Float","First aid kit"],"krillShow":"A slow-motion run","plankton":["whistle","float","rescue tube","first aid kit","first aid","chair","lifeguard chair","red shorts"],"schooler":["rescue board","buoy","lifebuoy","ring","life ring","rescue can","torpedo buoy","binoculars","radio","walkie talkie","flag","flags","red and yellow flag","sun cream","suncream","sunscreen","sunglasses","hat","cap","uniform","t shirt","tshirt","shorts","towel","megaphone","tower","lookout tower","defibrillator","defib","oxygen","pole","reaching pole","shepherds crook","rope","throw bag","throw line","spinal board","backboard","gloves","cpr mask","pocket mask","phone","jet ski","rescue boat","surfboard","fins","goggles","wetsuit","rash vest","red top","hoodie","lanyard"],"rare":["bag valve mask","ambu bag","suction unit","aed","neck brace","cervical collar","head blocks","tannoy","air horn","clipboard","logbook","incident book","bum bag","zinc","zinc cream","sun hat","umbrella","parasol","water bottle","qualification","certificate","nplq","licence","license","muscles","six pack","trunks","swimsuit","ice pack","plasters","bandage","scissors","tough cut scissors","emergency button","alarm","fleece","stopwatch","tan","first aid bag","training"],"deep":["patience","authority","power","tan lines","eagle eyes","hawk eyes","good eyesight","eyesight","sixth sense","mirrored sunglasses","rubber duck","baywatch","pamela anderson","swimming badges","badge","whistle lanyard","zinc nose","sunburn"],"krill":["slow motion run","slow motion","david hasselhoff","hasselhoff"]},{"q":"Name a type of training that swimmers do","short":"Swim training","mode":"keywords","popular":["Drills","Kick sets","Sprints"],"krillShow":"Power tower training","plankton":["drill","kick","sprint","gym","length","lap","warm","technique"],"schooler":["dryland","dry land","land training","land","weights","strength","core","stretch","yoga","pilates","running","run","endurance","distance","aerobic","pull","paddle","fins","flipper","kickboard","pull buoy","starts","start","dive","diving","turns","turn","tumble","underwater","breathing","breath","interval","set","pace","race pace","taper","cool down","circuit","cardio","hiit","swim","endurance","speed","skill"],"rare":["threshold","lactate","anaerobic","hypoxic","altitude","plyometric","plyo","medicine ball","resistance","band","parachute","drag","tether","bungee","sculling","scull","catch up","catch-up","fist","single arm","one arm","6 kick","six kick","zipper","fingertip","ladder","pyramid","descend","negative split","broken","usrpt","video","visualis","visualiz","mental","mindset","open water","sighting","stroke count","stroke rate","medley","backstroke","breaststroke","butterfly","freestyle","cycling","bike","spin","rowing","boxing","swimrun","cross training","cross-training","circuit"],"deep":["vertical kick","eggbeater","egg beater","sandbag","t shirt","clothes","brick","sled","tyre","tire","deck up","burpee","pull up","pullup","chin up","bench press","squat","deadlift","olympic lift","cold water","ice bath","sauna","breath hold","apnea","freediving","heart rate","zone 2","critical swim speed","css","overspeed","swim bench","stretch cord","tubing","dead lift"],"krill":["power tower","vasa"]},{"q":"Name a style of swimsuit","short":"Swimsuit style","mode":"exact","popular":["Bikini","One-piece","Trunks"],"krillShow":"Neck-to-knee (early 1900s)","plankton":["bikini","one piece","onepiece","swimsuit","swimming costume","costume","trunks","swim shorts","speedos"],"schooler":["tankini","jammers","jammer","briefs","board shorts","boardshorts","budgie smugglers","racerback","racer back","wetsuit","rash vest","rash guard","burkini","burqini","monokini","swim dress","halterneck","halter neck","halter","bandeau","high leg","high waisted bikini","triangle bikini","string bikini","thong","crossback","cross back","open back","kneeskin","knee skin","tech suit","techsuit","legsuit","swim skirt","swimming trunks","drag shorts","sports bikini","swim brief"],"rare":["plunge","plunge swimsuit","underwire","balconette","sweetheart","one shoulder","asymmetric","cut out","cutout","ruched","wrap","belted","scoop back","low back","v back","x back","fly back","flyback","medalist back","thin strap","thick strap","boyleg","boy leg","boyshorts","square leg","square cut","aquashort","aqua shorts","trunk","hipster","brazilian","cheeky","tie side","bralette","sporty","long sleeve","long sleeve swimsuit","sunsuit","unitard","full body suit","fastskin","lzr","lzr racer","kneesuit","closed back","skinsuit","mankini","halterneck bikini"],"deep":["shapewear swimsuit","tummy control","maillot","bathing dress","bathing costume","victorian bathing suit","modest swimwear","swim leggings","surf suit","shorty","shorty wetsuit","springsuit","drysuit","dry suit","polyurethane suit","supersuit","super suit","bodysuit","catsuit","crochet bikini","knitted swimsuit","wool swimsuit","woollen swimsuit"],"krill":["neck to knee","bloomers"]},{"q":"Name something you do straight after swimming","short":"Straight after swimming","mode":"keywords","popular":["Shower","Dry off","Eat"],"krillShow":"Lie on the floor like a starfish","plankton":["shower","dry","eat","change","get changed","towel"],"schooler":["hair","hairdryer","dryer","drink","snack","sleep","nap","home","rest","moisturis","moisturiz","cream","stretch","chill","relax","food","hungry","lunch","dinner","breakfast","tea","hot chocolate","vending","chips","crisps","sauna","steam","jacuzzi","hot tub","cool down","warm","coffee","toilet","wee","pee","dress","clothes"],"rare":["ice bath","cold","cryo","foam roll","roller","massage","physio","check","time","splits","result","coach","team","talk","chat","phone","instagram","snapchat","tiktok","text","homework","school","work","walk","cycle","bike","drive","car","bus","train","lift","pick","mum","dad","mcdonald","maccies","kfc","greggs","nando","pizza","burger","protein","shake","smoothie","banana","bagel","toast","cereal","porridge","ear drop","ear","eye drop","goggle","rinse","wash","conditioner","shampoo","lotion","deodorant","makeup","make up","brush","plait","bun","comb","lip balm","vaseline"],"deep":["complain","moan","cry","sing","dance","scream","collapse","die","pass out","lie down","sunbathe","sun","tan","video","analysis","journal","log","diary","write","yoga","meditat","pray","celebrate","podium","medal","pose","photo","selfie","sleep in the car","gossip"],"krill":["starfish"]}],[{"q":"Name a famous ship","short":"Famous ship","mode":"exact","core":"ship","popular":["Titanic","Mayflower","Black Pearl"],"krillShow":"Seawise Giant","plankton":["titanic","mayflower","black pearl","cutty sark","hms victory","victory"],"schooler":["mary rose","queen mary","queen mary 2","queen elizabeth 2","qe2","lusitania","bismarck","endeavour","endurance","santa maria","golden hind","golden hinde","bounty","beagle","flying dutchman","ark","noahs ark","nautilus","enterprise","ever given","costa concordia","mary celeste","great britain","britannia","royal yacht britannia","belfast","arizona","kon tiki","argo","pequod"],"rare":["yamato","hood","warrior","missouri","queen annes revenge","discovery","fram","terra nova","terror","erebus","vasa","wasa","olympic","britannic","carpathia","californian","empress of ireland","andrea doria","edmund fitzgerald","exxon valdez","rainbow warrior","calypso","oasis of the seas","icon of the seas","wonder of the seas","symphony of the seas","normandie","queen victoria","queen anne","mauretania","aquitania","great eastern","sirius","savannah","constitution","old ironsides","half moon","matthew","nina","pinta","resolute","investigator","challenger","dreadnought","ark royal","invincible","belgrano","general belgrano","sheffield","scharnhorst","graf spee","admiral graf spee","tirpitz","prince of wales","repulse","lexington","yorktown","hornet","indianapolis","maine","monitor","merrimack","hunley","kursk","red october","jolly roger","golden hind","black pig","dawn treader"],"deep":["santissima trinidad","batavia","grace dieu","great harry","henri grace a dieu","amistad","la amistad","jeannette","karluk","belgica","gjoa","astrolabe","cap arcona","wilhelm gustloff","dona paz","estonia","herald of free enterprise","marchioness","royal charter","torrey canyon","amoco cadiz","sea empress","flying enterprise","mohegan","lancastria","tayleur","rms atlantic","sultana","princess alice","knock nevis","pamir","preussen","thermopylae","zong"],"krill":["seawise giant"]},{"q":"Name a water park ride","short":"Water park ride","mode":"exact","popular":["Water slide","Lazy river","Wave pool"],"krillShow":"Insano (Brazil)","plankton":["water slide","waterslide","slide","lazy river","wave pool","flume","log flume"],"schooler":["rapids","rapid river","tube slide","toilet bowl","bowl","funnel","tornado","aqua loop","aqualoop","loop","drop slide","freefall","free fall","speed slide","body slide","raft ride","family raft","tube ride","splash pad","kids pool","rubber ring ride","rubber ring","wave machine","surf machine","flowrider","flow rider","splash zone","waterfall","tipping bucket","bucket","master blaster","water coaster","racer","mat racer","multi lane","black hole","kamikaze","rattler","half pipe","boomerang","dark slide","body flume"],"rare":["trapdoor","trapdoor slide","skybox","king cobra","tantrum alley","the abyss","abyss","the plunge","plunge","constrictor","anaconda","python","bomb bay","tsunami","whirlpool","jacuzzi","hot tub","river rapids","wild river","white water","endless river","cannonball","pirate ship","splash ship","flume ride","rope swing","zip line","zipwire","inflatable assault course","inflatable obstacle course","aqua park","wipeout","wibit","blob","the blob","banana boat","water walking ball","zorb","tidal wave","mammoth","behemoth bowl","spaceboat"],"deep":["summit plummet","crush n gusher","leap of faith","vertigo","kilimanjaro","humunga kowabunga","cliffhanger","the falls","storm chaser","dragons revenge","vortex"],"krill":["insano"]},{"q":"Name a country on the Mediterranean","short":"Mediterranean country","mode":"exact","popular":["Spain","Italy","Greece"],"krillShow":"Bosnia and Herzegovina (about 20 km of coast)","plankton":["spain","italy","france","greece","turkey","croatia","turkiye"],"schooler":["egypt","cyprus","malta","morocco","tunisia","israel","lebanon","monaco","albania","montenegro","libya","algeria","syria"],"rare":["slovenia","palestine"],"deep":[],"krill":["bosnia and herzegovina","bosnia","bosnia herzegovina","bih"]},{"q":"Name a swimmer who broke a long course world record since the start of 2025","short":"Long course world record (since 2025)","mode":"names","popular":["Léon Marchand","Summer McIntosh","Katie Ledecky"],"krillShow":"Patrick Sammon (mixed relay)","plankton":[],"schooler":["leon marchand","summer mcintosh","katie ledecky","kate douglass","gretchen walsh"],"rare":["cameron mcevoy","cam mcevoy","lukas martens","johannes liebmann","sara curtis","marrit steenbergen","regan smith","torri huske"],"deep":["shin ohashi","jack alexy","van mathias","will modglin"],"krill":["patrick sammon"]},{"q":"Name a sea creature with a shell","short":"Sea creature with a shell","mode":"exact","popular":["Crab","Turtle","Lobster"],"krillShow":"Scaly-foot snail (its shell contains iron)","plankton":["crab","turtle","lobster","snail","sea snail","clam","oyster","mussel"],"schooler":["hermit crab","prawn","shrimp","scallop","cockle","whelk","winkle","periwinkle","limpet","barnacle","sea urchin","urchin","nautilus","conch","cowrie","abalone","sea turtle","crayfish","langoustine","razor clam","tortoise"],"rare":["horseshoe crab","spider crab","king crab","snow crab","coconut crab","blue crab","velvet crab","shore crab","edible crab","fiddler crab","ghost crab","mantis shrimp","krill","copepod","cuttlefish","argonaut","paper nautilus","chiton","tusk shell","cone snail","sea butterfly","pteropod","tellin","quahog","geoduck","giant clam","pen shell","top shell","moon snail","triton","murex","auger","olive shell","tun shell","helmet shell","wentletrap","slipper limpet","keyhole limpet","ormer","piddock","shipworm","leatherback turtle","loggerhead turtle","green turtle","hawksbill turtle","isopod","giant isopod","brachiopod","lamp shell","ammonite","trilobite","squat lobster","slipper lobster","spiny lobster","crawfish"],"deep":["chambered nautilus","venus comb murex","glory of the sea cone","ostracod","seed shrimp","amphipod","tanaid","goose barnacle","gooseneck barnacle","acorn barnacle","ark clam","cockscomb oyster","wing oyster","thorny oyster","file clam","jewel box","jingle shell","angel wing","coquina","donax","sea pig"],"krill":["scaly foot snail","scaly foot gastropod","scaly foot"]},{"q":"Name a swimmer who broke a short course world record since the start of 2025","short":"Short course world record (since 2025)","mode":"names","popular":["Léon Marchand","Kate Douglass","Gretchen Walsh"],"krillShow":"Liberty Clark (medley relay)","plankton":[],"schooler":["leon marchand","kate douglass","gretchen walsh","caeleb dressel"],"rare":["lani pallister","claire curzan","sara curtis","pieter coetze","hubert kos","jack alexy","luke hobson","chris guiliano"],"deep":["van mathias","egor kornev","tomoyuki matsushita","zhang zhanshuo","tang qianting","caspar corbeau","joshua liendo","adam chaney","ilya kharun"],"krill":["liberty clark"]},{"q":"Name a retired swimmer","short":"Retired swimmer","mode":"names","popular":["Michael Phelps","Ian Thorpe","Rebecca Adlington"],"krillShow":"Eric Moussambani (“Eric the Eel”)","plankton":[],"schooler":["michael phelps","ian thorpe","rebecca adlington","becky adlington","mark spitz"],"rare":["ariarne titmus","emma mckeon","missy franklin","ellie simmonds","eleanor simmonds","duncan goodhew","sharron davies","mark foster","cate campbell","federica pellegrini","dawn fraser","johnny weissmuller","grant hackett","natalie coughlin","dara torres","janet evans","kirsty coventry","fran halsall","liam tancock","keri anne payne"],"deep":["pieter van den hoogenband","alexander popov","kosuke kitajima","kieren perkins","aaron peirsol","ian crocker","jason lezak","matt biondi","gary hall jr","adrian moorhouse","david wilkie","anita lonsbrough","jo jackson","hannah miley","michael jamieson","jazz carlin","allison schmitt","nathan adrian","rebecca soni","libby trickett","leisel jones","stephanie rice","inge de bruijn","laure manaudou","michael klim","steve parry","james hickman","karen pickering","sarah hardcastle"],"krill":["eric moussambani","eric the eel","kristin otto"]}]];
+  var START = { y: 2026, m: 12, d: 20 };
   var SECONDS = 25;
+  var MAX = 7000;
+  var SHARED = { projectId: 'swimillion', apiKey: 'AIzaSyCaqfwBPYJI_9CB0uvDAQpF8FEt6UyFBBA' };
 
   var TIERS = {
-    shallow: { name: 'Shallow end',       label: 'Shallow end',       m: 200,  note: 'Loads of people would say that.' },
-    mid:     { name: 'Mid-water',         label: 'Mid-water',         m: 600,  note: 'Not everyone would think of that one.' },
-    deep:    { name: 'One in a krillion', label: 'One in a krillion', m: 1000, note: 'Hardly anyone would come up with that.' },
-    special: { name: 'Best club in the country', label: 'Best club in the country', m: 1000, note: 'Obviously. The only correct answer.' },
-    none:    { name: 'Out of breath',     label: 'No answer',         m: 0,    note: 'Time ran out before anything was locked in.' }
+    plankton: { name: 'Plankton', m: 100, note: 'Loads of people would say that.', color: '#e6f4f8', bg: 'rgba(255,255,255,0.14)', fg: '#e6f4f8', emoji: '⚪' },
+    schooler: { name: 'Schooler', m: 300, note: 'A common one, but not everyone’s first thought.', color: '#7fd0dc', bg: '#2f7f8f', fg: '#ffffff', emoji: '🔵' },
+    rare: { name: 'Rare', m: 600, note: 'Not many people would come up with that.', color: '#8fdce8', bg: '#8fdce8', fg: '#04202f', emoji: '🟢' },
+    deep: { name: 'Deep Cut', m: 850, note: 'Properly obscure. Nice.', color: '#c9bcff', bg: '#7b5cd6', fg: '#ffffff', emoji: '🟣' },
+    krill: { name: 'One in a Krillion', m: 1000, note: 'The rarest answer there is!', color: '#ff8fb0', bg: '#ff8fb0', fg: '#3a0716', emoji: '🩷' },
+    special: { name: 'Best club in the country', m: 1000, note: 'Obviously. The only correct answer.', color: '#f3c969', bg: '#f3c969', fg: '#2b1d00', emoji: '🟡' },
+    none: { name: 'Out of breath', m: 0, note: 'Time ran out before anything was locked in.', color: '#ff8a7a', bg: 'rgba(255,138,122,0.22)', fg: '#ffd2cc', emoji: '⚫' }
   };
-
-  var RACE1 = [
-    {
-      q: 'Name a swimming stroke', short: 'Stroke', mode: 'exact',
-      popular: ['Front crawl', 'Breaststroke', 'Backstroke'],
-      shallow: ['front crawl', 'crawl', 'freestyle', 'breaststroke', 'breast stroke', 'backstroke', 'back stroke', 'butterfly', 'fly', 'back crawl'],
-      mid: ['doggy paddle', 'doggie paddle', 'dog paddle', 'doggy', 'sidestroke', 'side stroke'],
-      deep: ['trudgen', 'trudgeon', 'double trudgen', 'elementary backstroke', 'combat sidestroke', 'english backstroke', 'old english backstroke', 'inverted breaststroke', 'survival backstroke', 'lifesaving backstroke', 'life saving backstroke', 'australian crawl', 'tarzan crawl', 'tarzan', 'head up front crawl', 'head up breaststroke', 'egg beater', 'eggbeater', 'dolphin', 'dolphin kick', 'corkscrew', 'overarm sidestroke', 'sculling', 'scull'],
-      nope: { 'drowning': 'That’s not a stroke, that’s an emergency.', 'swimming': 'Bit general. Name an actual stroke.', 'medley': 'Medley is a mix of strokes. Pick just one.', 'individual medley': 'Medley is a mix of strokes. Pick just one.', 'im': 'Medley is a mix of strokes. Pick just one.' }
-    },
-    {
-      q: 'Name an Olympic swimmer', short: 'Olympic swimmer', mode: 'names',
-      popular: ['Michael Phelps', 'Adam Peaty', 'Katie Ledecky'],
-      shallow: ['michael phelps', 'adam peaty', 'katie ledecky', 'rebecca adlington', 'becky adlington'],
-      mid: ['ian thorpe', 'mark spitz', 'leon marchand', 'ryan lochte', 'duncan goodhew', 'tom dean', 'duncan scott', 'caeleb dressel', 'missy franklin', 'summer mcintosh', 'sharron davies', 'mark foster'],
-      deep: ['ariarne titmus', 'james guy', 'matt richards', 'freya anderson', 'kathleen dawson', 'anna hopkin', 'ben proud', 'luke greenbank', 'sarah sjostrom', 'emma mckeon', 'kaylee mckeown', 'penny oleksiak', 'dawn fraser', 'johnny weissmuller', 'pan zhanle', 'sun yang', 'katinka hosszu', 'federica pellegrini', 'florent manaudou', 'cate campbell', 'bronte campbell', 'mollie ocallaghan', 'gretchen walsh', 'regan smith', 'torri huske', 'kate douglass', 'lilly king', 'matt biondi', 'natalie coughlin', 'dara torres', 'janet evans', 'pieter van den hoogenband', 'alexander popov', 'grant hackett', 'kieren perkins', 'chad le clos', 'eric moussambani', 'kosuke kitajima', 'ruta meilutyte', 'adrian moorhouse', 'david wilkie', 'anita lonsbrough', 'keri anne payne', 'jo jackson', 'hannah miley', 'ellie simmonds', 'kristof milak', 'michael gross', 'rikako ikee', 'ye shiwen', 'aaron peirsol', 'jason lezak', 'cesar cielo', 'daniel wiffen', 'mona mcsharry', 'michelle smith', 'kyle chalmers', 'nathan adrian', 'simone manuel', 'shane gould', 'gregorio paltrinieri', 'tatjana schoenmaker', 'siobhan haughey', 'zac stubblety cook', 'evgeny rylov', 'thomas ceccon', 'matthew richards', 'thomas dean', 'eleanor simmonds', 'zhang yufei', 'lucia zhang'],
-      nope: { 'tom daley': 'Tom Daley’s a diver! Brilliant Olympian, wrong sport.', 'greg louganis': 'Greg Louganis was a diver! Wrong sport.', 'nemo': 'Nemo is a fish, not an Olympian.', 'caitlin stockwell': 'Too clever! You’re not an Olympian… yet.', 'big caitlin': 'Too clever! You’re not an Olympian… yet.', 'caitlin': 'Too clever! You’re not an Olympian… yet.' }
-    },
-    {
-      q: 'Name something you’d find in a swimming bag', short: 'In a swimming bag', mode: 'exact',
-      popular: ['Goggles', 'Towel', 'Swimming costume'],
-      shallow: ['goggles', 'towel', 'swimming costume', 'swimsuit', 'swim suit', 'costume', 'cossie', 'cozzie', 'swimming cozzie', 'swim cap', 'swimming cap', 'cap', 'swimming hat', 'trunks', 'swimming trunks', 'swim shorts', 'bikini'],
-      mid: ['flip flops', 'flipflops', 'sliders', 'slides', 'shampoo', 'conditioner', 'shower gel', 'body wash', 'padlock', 'lock', 'pound coin', '1 coin', 'one pound coin', 'coin', 'locker coin', 'hairbrush', 'hair brush', 'brush', 'comb', 'hair tie', 'hairband', 'hair band', 'bobble', 'scrunchie', 'water bottle', 'bottle', 'deodorant', 'change of clothes', 'clothes', 'underwear', 'pants', 'socks', 'snack', 'moisturiser', 'moisturizer', 'lotion', 'body lotion', 'hairdryer', 'hair dryer', 'phone', 'keys', 'wallet', 'purse', 'money', 'drink', 'sweets', 'leggings', 'joggers', 'trainers', 'shoes', 'hat', 'tissues', 'soap', 'wash bag', 'toiletries', 'toiletry bag', 'body spray', 'perfume', 'makeup', 'wet wipes', 'swimwear', 'bra', 'sports bra', 'hair gel', 'hairspray', 'hair spray'],
-      deep: ['nose clip', 'earplugs', 'ear plugs', 'kickboard', 'kick board', 'float', 'pull buoy', 'fins', 'flippers', 'paddles', 'hand paddles', 'snorkel', 'anti fog spray', 'defog spray', 'demister', 'wet bag', 'plastic bag', 'carrier bag', 'bin bag', 'chamois', 'shammy', 'microfibre towel', 'sports towel', 'hair turban', 'turban', 'goggle case', 'spare goggles', 'membership card', 'leisure card', 'gym card', 'lanyard', 'waterproof watch', 'swimming watch', 'stopwatch', 'suncream', 'sun cream', 'sunscreen', 'vaseline', 'lip balm', 'protein bar', 'banana', 'chocolate', 'crisps', 'hoodie', 'jumper', 'dressing gown', 'robe', 'poncho', 'changing robe', 'dryrobe', 'dry robe', 'hair mask', 'leave in conditioner', 'ear drops', 'plasters', 'hair oil', 'wetsuit', 'mesh bag', 'verruca sock', 'verruca socks', 'aqua shoes', 'water shoes', 'beanie', 'bobble hat', 'gloves', 'hot water bottle', 'flask', 'thermos', 'hot chocolate', 'headphones', 'contact lens case', 'glasses', 'glasses case', 'prescription goggles', 'hair grips', 'kirby grips', 'face wipes', 'makeup wipes', 'dry shampoo', 'tow float', 'shower cap', 'anti fog', 'antifog', 'armbands', 'swim ring', 'rubber ring', 'rubber duck', 'flannel', 'face cloth', 'sponge', 'razor', 'cotton buds', 'hand cream', 'face cream', 'mascara', 'mirror', 'lens wipes', 'juice', 'sandwich', 'apple', 'nuts', 'chewing gum', 'trophy', 'medal'],
-      nope: { 'pool': 'You can’t fit a pool in a bag.' }
-    },
-    {
-      q: 'Name a pool rule', short: 'Pool rule', mode: 'keywords',
-      popular: ['No running', 'No diving', 'No bombing'],
-      shallow: ['run', 'dive', 'diving', 'bomb', 'push', 'jump', 'walk'],
-      mid: ['duck', 'dunk', 'pet', 'shower', 'eat', 'food', 'drink', 'glass', 'gum', 'chewing', 'lifeguard', 'splash', 'shout', 'scream', 'yell', 'noise', 'horseplay', 'rough', 'wee', 'pee', 'urin', 'smok', 'phone', 'photo', 'camera', 'film', 'ball', 'inflatable', 'lilo', 'float', 'armband', 'accompan', 'supervis', 'adult', 'shoe', 'footwear', 'deep end', 'selfie', 'video', 'mobile', 'wet', 'slip', 'floor', 'quiet', 'listen'],
-      deep: ['rope', 'lane', 'overtak', 'clockwise', 'keep left', 'keep right', 'spit', 'snot', 'jewel', 'verruca', 'plaster', 'cap', 'hat', 'somersault', 'flip', 'handstand', 'cartwheel', 'acrobat', 'alcohol', 'drunk', 'sit', 'edge', 'hang', 'toilet', 'hair', 'glasses', 'makeup', 'make up', 'tan', 'nail', 'shav', 'clothes', 'underwear', 'shirt', 'dog', 'animal', 'slide', 'flume', 'sauna', 'whistle', 'fight', 'kiss', 'music', 'speaker', 'litter', 'rubbish', 'towel', 'locker', 'queue', 'sick', 'ill', 'cough', 'child', 'kid', 'height', 'breath', 'grab', 'chlorine', 'hug', 'cuddle', 'climb', 'throw', 'bite', 'bully', 'tag', 'blood', 'injur', 'cut', 'first aid', 'goggle', 'ladder', 'stairs', 'feet', 'barefoot', 'beginner', 'learner', 'respect', 'fun'],
-      nope: {}
-    },
-    {
-      q: 'Name a swimwear brand', short: 'Swimwear brand', mode: 'exact',
-      popular: ['Speedo', 'Arena', 'Nike'],
-      shallow: ['speedo', 'speedos', 'arena', 'adidas', 'nike'],
-      mid: ['zoggs', 'funkita', 'funky trunks', 'tyr', 'roxy', 'billabong', 'quiksilver', 'quicksilver', 'oneill', 'seafolly', 'puma', 'primark', 'h and m', 'hm', 'asos', 'marks and spencer', 'm and s', 'boden', 'rip curl', 'ripcurl', 'slazenger', 'decathlon', 'new look', 'river island', 'next', 'hollister', 'george', 'matalan', 'shein', 'zara', 'gap', 'uniqlo', 'mango', 'topshop', 'urban outfitters', 'pull and bear', 'bershka', 'pretty little thing', 'plt', 'boohoo', 'missguided', 'f and f', 'tu', 'tesco', 'sainsburys', 'john lewis', 'sports direct', 'jd sports', 'jd', 'lidl', 'aldi', 'oasis', 'accessorize'],
-      deep: ['jaked', 'mizuno', 'mp', 'aqua sphere', 'aquasphere', 'finis', 'dolfin', 'uglies', 'nabaiji', 'maru', 'mad wave', 'madwave', 'diana', 'huub', 'zone3', 'zone 3', 'orca', '2xu', 'sporti', 'kiefer', 'jolyn', 'vilebrequin', 'orlebar brown', 'hunza g', 'solid and striped', 'triangl', 'frankies bikinis', 'bondi born', 'heidi klein', 'melissa odabash', 'beco', 'turbo', 'hurley', 'body glove', 'volcom', 'gottex', 'calzedonia', 'tezenis', 'pour moi', 'panache', 'freya', 'fantasie', 'curvy kate', 'bravissimo', 'boux avenue', 'seasalt', 'fat face', 'white stuff', 'lands end', 'jantzen', 'calvin klein', 'tommy hilfiger', 'ralph lauren', 'polo ralph lauren', 'hugo boss', 'boss', 'gucci', 'versace', 'moschino', 'ted baker', 'reebok', 'under armour', 'champion', 'fila', 'ellesse', 'lacoste', 'superdry', 'jack wills', 'joules', 'monsoon'],
-      nope: {}
-    },
-    {
-      q: 'Name a swimming term', short: 'Swimming term', mode: 'exact',
-      popular: ['Lane', 'Length', 'Dive'],
-      shallow: ['lane', 'length', 'lap', 'dive', 'kick', 'stroke', 'deep end', 'shallow end', 'float', 'splash', 'tread water', 'treading water', 'tread', 'swim', 'pool', 'swimmer', 'swimming', 'swimming pool'],
-      mid: ['tumble turn', 'flip turn', 'pb', 'personal best', 'kickboard', 'kick board', 'medley', 'im', 'individual medley', 'relay', 'heat', 'final', 'lane rope', 'starting block', 'blocks', 'backstroke flags', 'flags', 'sprint', 'butterfly kick', 'dolphin kick', 'gala', 'swimming gala', 'set', 'warm up', 'warmup', 'cool down', 'drill', 'catch', 'pull', 'glide', 'push off', 'breathing', 'freestyle', 'front crawl', 'breaststroke', 'backstroke', 'butterfly', 'lifeguard', 'armbands', 'poolside', 'deck', 'chlorine', 'olympic pool', 'time trial', 'touch pad', 'touchpad', 'false start', 'diving board', 'swimming lesson', 'lesson', 'badge', 'goggles', 'swim cap', 'pool noodle', 'diving', 'olympics', 'world record', 'record', 'gold medal', 'medal', 'podium', 'cramp', 'deep water'],
-      deep: ['negative split', 'taper', 'streamline', 'underwater dolphin kick', 'breakout', 'dq', 'disqualification', 'disqualified', 'split', 'pace clock', 'interval', 'send off', 'sendoff', 'catch up', 'catch up drill', 'bilateral breathing', 'sculling', 'scull', 'egg beater', 'long course', 'short course', 'lcm', 'scm', 'scy', 'tech suit', 'jammers', 'drag suit', 'pull buoy', 'paddles', 'fins', 'hypoxic', 'hypoxic set', 'descend', 'ladder', 'pyramid', 'threshold', 'kick set', 'open turn', 'two hand touch', 'reaction time', '15 metre mark', '15m mark', 'swim off', 'anchor', 'lead off', 'leg', 'lane line', 'shave down', 'shave and taper', 'body roll', 'high elbow', 'early vertical forearm', 'evf', 'rotation', 'flutter kick', 'scissor kick', 'whip kick', 'frog kick', 'recovery', 'pullout', 'pull out', 'underwaters', 'stroke rate', 'stroke count', 'distance per stroke', 'dps', 'swolf', 'css', 'critical swim speed', 'open water', 'sighting', 'drafting', 'pike', 'lane etiquette', 'circle swimming', 'springboard', 'high dive', 'water polo', 'synchronised swimming', 'synchronized swimming', 'artistic swimming', 'lido', 'grab start', 'track start', 'backstroke start', 'duck dive', 'distance badge', 'lane 4', 'lane four', 'goggle tan', 'wild swimming', 'cold water swimming', 'aquafit', 'aqua aerobics'],
-      nope: {}
-    },
-    {
-      q: 'Name a word that rhymes with “swim”', short: 'Rhymes with “swim”', mode: 'exact',
-      popular: ['Gym', 'Him', 'Slim'],
-      shallow: ['gym', 'him', 'slim', 'trim', 'dim', 'rim', 'tim', 'jim', 'kim'],
-      mid: ['limb', 'brim', 'grim', 'whim', 'prim', 'skim', 'sim', 'vim'],
-      deep: ['hymn', 'shim', 'scrim', 'interim', 'acronym', 'synonym', 'antonym', 'homonym', 'pseudonym', 'eponym', 'seraphim', 'cherubim', 'pilgrim', 'limn', 'grimm', 'passim', 'slim jim'],
-      nope: { 'swim': 'That’s the same word! Nice try.' }
-    }
-  ];
-
-  var RACE2 = [
-    {
-      q: 'Name something with “pool” in it', short: 'Something with “pool”', mode: 'contains', needle: 'pool',
-      popular: ['Swimming pool', 'Liverpool', 'Pool table'],
-      shallow: ['swimming pool', 'paddling pool', 'pool table', 'liverpool', 'blackpool'],
-      mid: ['rock pool', 'rockpool', 'whirlpool', 'car pool', 'carpool', 'pool party', 'pool noodle', 'pool cue', 'infinity pool', 'cesspool', 'hartlepool', 'pool ball', 'pool float', 'plunge pool', 'pool house', 'poolside', 'pool side', 'pool boy', 'pool cleaner', 'outdoor pool', 'indoor pool', 'olympic pool', 'diving pool', 'kiddie pool'],
-      deep: ['gene pool', 'talent pool', 'typing pool', 'tide pool', 'deadpool', 'spool', 'poole', 'welshpool', 'pontypool', 'ullapool', 'liverpool street', 'liverpool fc', 'carpool karaoke', 'pool shark', 'pooling', 'pooled', 'football pools', 'betting pool', 'pool hall', 'pool cover', 'pool lane', 'pool hall', 'motor pool', 'dead pool', 'pooley bridge', 'whirlpool bath'],
-      nope: { 'pool': 'Just “pool” on its own doesn’t count!' }
-    },
-    {
-      q: 'Name an animal that swims', short: 'Animal that swims', mode: 'exact',
-      popular: ['Fish', 'Dog', 'Duck'],
-      shallow: ['fish', 'dog', 'duck', 'dolphin', 'shark', 'whale', 'swan'],
-      mid: ['otter', 'seal', 'polar bear', 'penguin', 'turtle', 'sea turtle', 'frog', 'crocodile', 'croc', 'alligator', 'hippo', 'hippopotamus', 'beaver', 'goose', 'horse', 'sea lion', 'orca', 'killer whale', 'octopus', 'jellyfish', 'salmon', 'goldfish', 'eel', 'squid', 'blue whale', 'humpback whale', 'great white shark', 'great white', 'duckling', 'labrador', 'puppy', 'toad', 'tadpole'],
-      deep: ['moose', 'tiger', 'elephant', 'capybara', 'platypus', 'pig', 'manatee', 'walrus', 'axolotl', 'newt', 'water vole', 'vole', 'puffin', 'jaguar', 'dugong', 'sea otter', 'narwhal', 'beluga', 'beluga whale', 'terrapin', 'caiman', 'sea snake', 'snake', 'grass snake', 'anaconda', 'marine iguana', 'iguana', 'salamander', 'komodo dragon', 'cormorant', 'pelican', 'gannet', 'seagull', 'gull', 'coot', 'moorhen', 'grebe', 'loon', 'mallard', 'tuna', 'cod', 'trout', 'clownfish', 'piranha', 'stingray', 'manta ray', 'ray', 'seahorse', 'lobster', 'crab', 'shrimp', 'prawn', 'krill', 'mink', 'rat', 'water rat', 'deer', 'cow', 'bear', 'brown bear', 'grizzly bear', 'grizzly', 'cat', 'fishing cat', 'newfoundland', 'water buffalo', 'buffalo', 'bison', 'kangaroo', 'sloth', 'water beetle', 'diving beetle', 'koi', 'carp', 'pike', 'sturgeon', 'swordfish', 'marlin', 'barracuda', 'pufferfish', 'blowfish', 'angelfish', 'guppy', 'catfish', 'mackerel', 'sardine', 'anchovy', 'herring', 'haddock', 'plaice', 'minnow', 'stickleback', 'halibut', 'whale shark', 'hammerhead', 'hammerhead shark', 'tiger shark', 'basking shark', 'bull shark', 'porpoise', 'sea cow', 'emperor penguin', 'king penguin', 'cuttlefish', 'nautilus', 'sea slug'],
-      nope: { 'human': 'Technically true. Try a non-human!', 'swimmer': 'Technically true. Try a non-human!', 'me': 'Technically true. Try a non-human!', 'person': 'Technically true. Try a non-human!', 'mermaid': 'Mermaids aren’t real. Probably.', 'nemo': 'Nemo’s a clownfish, so you’re close. Name the actual animal!', 'starfish': 'Starfish crawl rather than swim.' }
-    },
-    {
-      q: 'Name an Olympic swimming event', short: 'Olympic event', mode: 'event',
-      popular: ['100m freestyle', '50m freestyle', '4x100m freestyle relay']
-    },
-    {
-      q: 'Name a country that’s won Olympic swimming gold', short: 'Gold-winning country', mode: 'exact',
-      popular: ['USA', 'Australia', 'Great Britain'],
-      shallow: ['usa', 'us', 'united states', 'united states of america', 'america', 'team usa', 'australia', 'aus', 'great britain', 'gb', 'team gb', 'britain', 'uk', 'united kingdom', 'china'],
-      mid: ['canada', 'hungary', 'japan', 'germany', 'france', 'netherlands', 'holland', 'italy', 'sweden', 'south africa', 'russia', 'soviet union', 'ussr', 'east germany'],
-      deep: ['ireland', 'republic of ireland', 'lithuania', 'brazil', 'tunisia', 'singapore', 'zimbabwe', 'romania', 'ukraine', 'denmark', 'spain', 'poland', 'belgium', 'costa rica', 'suriname', 'south korea', 'korea', 'kazakhstan', 'new zealand', 'mexico', 'west germany', 'unified team', 'austria', 'greece'],
-      nope: { 'england': 'England swims as part of Great Britain at the Olympics. So close!', 'scotland': 'Scotland swims as part of Great Britain at the Olympics. So close!', 'wales': 'Wales swims as part of Great Britain at the Olympics. So close!', 'northern ireland': 'Northern Ireland isn’t its own Olympic team.' }
-    },
-    {
-      q: 'Name a reason to get out of the pool', short: 'Reason to get out', mode: 'keywords',
-      popular: ['Cold', 'Tired', 'Hungry'],
-      shallow: ['cold', 'freez', 'tired', 'hungry', 'starv', 'finish', 'done', 'wrinkl', 'prune', 'exhaust'],
-      mid: ['wee', 'pee', 'toilet', 'loo', 'cramp', 'bored', 'boring', 'over', 'end', 'whistle', 'lifeguard', 'goggle', 'leak', 'chlorine', 'eye', 'sting', 'thirst'],
-      deep: ['lightning', 'thunder', 'storm', 'sick', 'vomit', 'poo', 'code brown', 'contact', 'lens', 'nose', 'bleed', 'blood', 'busy', 'crowd', 'lane', 'home', 'dinner', 'tea', 'lunch', 'breakfast', 'lesson', 'verruca', 'cut', 'plaster', 'jellyfish', 'shark', 'rain', 'dark', 'clos', 'pick', 'mum', 'dad', 'phone', 'friend', 'sauna', 'steam', 'hot tub', 'jacuzzi', 'slide', 'flume', 'wave', 'headache', 'ear', 'sun', 'hair', 'school', 'work', 'bus', 'train', 'injur', 'hurt', 'pain', 'ache', 'late', 'time', 'kick', 'splash', 'kid', 'child', 'baby', 'dirty', 'gross', 'period', 'fight', 'embarrass', 'wedgie', 'costume', 'strap', 'snack', 'food', 'eat', 'shower', 'sleep', 'nap', 'weak', 'dizzy', 'faint', 'breath'],
-      nope: {}
-    },
-    {
-      q: 'Name a word starting with “aqua”', short: 'Starts with “aqua”', mode: 'prefix', needle: 'aqua',
-      popular: ['Aquarium', 'Aquamarine', 'Aquatic'],
-      shallow: ['aquarium', 'aquamarine', 'aquatic', 'aquatics'],
-      mid: ['aquaman', 'aquarius', 'aqua aerobics', 'aquafit', 'aquafresh', 'aquaplaning', 'aquaplane', 'aqualung', 'aqua', 'aquapark', 'aqua park'],
-      deep: ['aquaculture', 'aquanaut', 'aquaphobia', 'aquafaba', 'aquavit', 'aquatint', 'aquarelle', 'aqua regia', 'aquarist', 'aquascape', 'aquascaping', 'aquafarm', 'aquafina', 'aqualand', 'aquaporin', 'aquarian', 'aquaria', 'aquatically', 'aquajogging', 'aqua jogging', 'aquabike', 'aqua zumba', 'aquazumba'],
-      nope: { 'aqueduct': 'So close, but that’s “aque”, not “aqua”!', 'aqueous': 'So close, but that’s “aque”, not “aqua”!' }
-    },
-    {
-      q: 'Name a word containing “swim”', short: 'Contains “swim”', mode: 'contains', needle: 'swim',
-      popular: ['Swimmer', 'Swimming', 'Swimsuit'],
-      shallow: ['swimmer', 'swimming', 'swimsuit'],
-      mid: ['swimwear', 'swimming pool', 'swim cap', 'swimming cap', 'swim shorts', 'swimmingly', 'swimming costume', 'swim suit', 'swimming trunks', 'swimming lesson', 'swim team', 'swim bag'],
-      deep: ['swimathon', 'swim bladder', 'swimbladder', 'swimmable', 'outswim', 'swimmeret', 'swimbait', 'swimmy', 'swimmers ear', 'swimfin', 'swim fin', 'wild swimming', 'synchronised swimming', 'synchronized swimming'],
-      nope: { 'swim': 'Just “swim” on its own doesn’t count!', 'swimillion': 'Nice try, that’s the name of this game!' }
-    }
-  ];
-
-  var CLUB_FILLER = ['city', 'of', 'co', 'swimming', 'swim', 'club', 'sc', 'asc', 'aquatic', 'aquatics', 'team', 'the', 'and', 'university', 'uni', 'metro', 'performance', 'centre', 'center', 'squad'];
-  function clubCore(x) {
-    return x.split(' ').filter(function (w) { return CLUB_FILLER.indexOf(w) === -1; }).join(' ');
-  }
-  function riverCore(x) {
-    return x.replace(/^(the )?(river |r )/, '').replace(/ river$/, '').trim();
-  }
-
-  var RACE3 = [
-    {
-      q: 'Name a water sport', short: 'Water sport', mode: 'exact',
-      popular: ['Surfing', 'Diving', 'Water polo'],
-      shallow: ['swimming', 'swim', 'surfing', 'surf', 'diving', 'water polo', 'sailing', 'kayaking'],
-      mid: ['rowing', 'canoeing', 'paddleboarding', 'paddle boarding', 'sup', 'stand up paddleboarding', 'stand up paddle boarding', 'windsurfing', 'water skiing', 'waterskiing', 'water ski', 'snorkelling', 'snorkeling', 'scuba diving', 'scuba', 'artistic swimming', 'synchronised swimming', 'synchronized swimming', 'synchro', 'open water swimming', 'open water', 'wild swimming', 'jet skiing', 'jet ski', 'jetski', 'rafting', 'white water rafting', 'whitewater rafting', 'triathlon', 'aqua aerobics', 'aquafit', 'high diving', 'platform diving', 'springboard diving'],
-      deep: ['underwater hockey', 'octopush', 'underwater rugby', 'canyoning', 'kitesurfing', 'kite surfing', 'wakeboarding', 'wake boarding', 'bodyboarding', 'body boarding', 'coasteering', 'dragon boat racing', 'dragon boating', 'dragon boat', 'freediving', 'free diving', 'cliff diving', 'canoe polo', 'kayak polo', 'finswimming', 'fin swimming', 'lifesaving', 'life saving', 'surf lifesaving', 'parasailing', 'skimboarding', 'tubing', 'bodysurfing', 'wing foiling', 'foiling', 'flyboarding', 'gig rowing', 'swimrun', 'aquathlon', 'marathon swimming', 'ice swimming', 'winter swimming', 'water volleyball', 'spearfishing', 'cave diving', 'yachting', 'dinghy sailing', 'powerboat racing', 'sea kayaking', 'underwater football', 'water basketball'],
-      nope: {}
-    },
-    {
-      q: 'Name a UK seaside town', short: 'Seaside town', mode: 'exact',
-      popular: ['Brighton', 'Blackpool', 'Bournemouth'],
-      shallow: ['brighton', 'blackpool', 'bournemouth', 'newquay', 'scarborough', 'skegness', 'skeggy', 'weymouth'],
-      mid: ['whitby', 'margate', 'great yarmouth', 'yarmouth', 'cromer', 'southwold', 'hunstanton', 'hunny', 'st ives', 'saint ives', 'torquay', 'eastbourne', 'hastings', 'southend', 'southend on sea', 'clacton', 'clacton on sea', 'padstow', 'falmouth', 'weston super mare', 'weston', 'whitstable', 'llandudno', 'tenby', 'bridlington', 'morecambe', 'felixstowe', 'lowestoft', 'folkestone', 'ramsgate', 'worthing', 'bognor regis', 'bognor', 'paignton', 'exmouth'],
-      deep: ['wells next the sea', 'wells', 'sheringham', 'aldeburgh', 'walberswick', 'frinton on sea', 'frinton', 'broadstairs', 'lyme regis', 'salcombe', 'port isaac', 'fowey', 'bude', 'woolacombe', 'brixham', 'robin hoods bay', 'saltburn', 'saltburn by the sea', 'bamburgh', 'tynemouth', 'southport', 'saundersfoot', 'abersoch', 'portrush', 'mundesley', 'heacham', 'caister', 'gorleston', 'dunwich', 'orford', 'mousehole', 'st mawes', 'polperro', 'tintagel', 'ilfracombe', 'lynmouth', 'dartmouth', 'sidmouth', 'budleigh salterton', 'seaton', 'beer', 'swanage', 'studland', 'lymington', 'ventnor', 'shanklin', 'sandown', 'ryde', 'cowes', 'rye', 'camber', 'deal', 'herne bay', 'dover', 'staithes', 'filey', 'whitley bay', 'seahouses', 'cleethorpes', 'mablethorpe', 'lytham st annes', 'lytham', 'st annes', 'barmouth', 'aberystwyth', 'rhyl', 'mumbles', 'oban', 'north berwick', 'ballycastle'],
-      nope: {}
-    },
-    {
-      q: 'Name a river', short: 'River', mode: 'exact', core: riverCore,
-      popular: ['Thames', 'Nile', 'Amazon'],
-      shallow: ['thames', 'nile', 'amazon', 'mississippi', 'seine'],
-      mid: ['cam', 'severn', 'trent', 'mersey', 'tyne', 'avon', 'ouse', 'danube', 'rhine', 'ganges', 'yangtze', 'volga', 'hudson', 'shannon', 'clyde', 'tay', 'jordan', 'tiber', 'colorado', 'rio grande'],
-      deep: ['granta', 'great ouse', 'nene', 'wye', 'tamar', 'medway', 'tees', 'wear', 'exe', 'dart', 'cherwell', 'isis', 'mekong', 'zambezi', 'congo', 'tigris', 'euphrates', 'indus', 'loire', 'elbe', 'liffey', 'spey', 'tweed', 'dee', 'don', 'derwent', 'wharfe', 'aire', 'ribble', 'lune', 'eden', 'stour', 'waveney', 'yare', 'bure', 'lark', 'little ouse', 'itchen', 'test', 'fal', 'windrush', 'orinoco', 'yukon', 'niger', 'limpopo', 'murray', 'darling', 'rhone', 'douro', 'tagus', 'po', 'arno', 'dnieper', 'yenisei', 'ob', 'lena', 'amur', 'brahmaputra', 'irrawaddy', 'st lawrence', 'missouri', 'ohio', 'columbia', 'mackenzie'],
-      nope: {}
-    },
-    {
-      q: 'Name a place to swim that isn’t a pool', short: 'Not a pool', mode: 'exact',
-      popular: ['Sea', 'Lake', 'River'],
-      shallow: ['sea', 'ocean', 'lake', 'river', 'beach'],
-      mid: ['lido', 'pond', 'reservoir', 'quarry', 'loch', 'lagoon', 'bath', 'bathtub', 'bath tub', 'hot tub', 'jacuzzi', 'canal', 'waterfall', 'open water'],
-      deep: ['cenote', 'tarn', 'fjord', 'hot spring', 'thermal spring', 'rock pool', 'tidal pool', 'cove', 'harbour', 'weir', 'mill pond', 'millpond', 'stream', 'brook', 'creek', 'swimming hole', 'grantchester meadows', 'grantchester', 'hampstead ponds', 'hampstead heath', 'hampstead heath ponds', 'ladies pond', 'serpentine', 'dead sea', 'river cam', 'cam', 'jesus green', 'bay', 'estuary', 'gorge', 'blue lagoon', 'oasis', 'flooded quarry', 'mere'],
-      nope: {}
-    },
-    {
-      q: 'Name something that floats', short: 'Something that floats', mode: 'exact',
-      popular: ['Boat', 'Duck', 'Lilo'],
-      shallow: ['boat', 'duck', 'rubber duck', 'lilo', 'ship', 'ball', 'leaf', 'float'],
-      mid: ['ice', 'iceberg', 'wood', 'log', 'cork', 'buoy', 'life jacket', 'lifejacket', 'armbands', 'arm bands', 'pool noodle', 'noodle', 'rubber ring', 'raft', 'kayak', 'canoe', 'surfboard', 'paddleboard', 'bubble', 'balloon', 'feather', 'plastic bottle', 'bottle', 'lily pad', 'swan', 'yacht', 'dinghy', 'inflatable', 'beach ball', 'plastic', 'apple', 'kickboard', 'sponge', 'cloud'],
-      deep: ['pumice', 'coconut', 'orange', 'ice cube', 'marshmallow', 'ping pong ball', 'balsa wood', 'balsa', 'driftwood', 'wax', 'candle', 'oil', 'polystyrene', 'styrofoam', 'helium balloon', 'hot air balloon', 'astronaut', 'blimp', 'zeppelin', 'airship', 'foam', 'seaweed', 'kelp', 'lemon', 'banana', 'egg', 'rotten egg', 'diet coke', 'bamboo', 'cucumber', 'watermelon', 'pumpkin', 'sea otter', 'jellyfish', 'lifebuoy', 'life ring', 'lifeboat', 'submarine', 'aircraft carrier', 'cruise ship', 'duckweed'],
-      nope: {}
-    },
-    {
-      q: 'Name something you’d find on a beach', short: 'On the beach', mode: 'exact',
-      popular: ['Sand', 'Shells', 'Seaweed'],
-      shallow: ['sand', 'shells', 'shell', 'seashells', 'seaweed', 'rocks', 'pebbles', 'seagull', 'gull', 'towel', 'sea', 'waves', 'water', 'sun'],
-      mid: ['crab', 'sandcastle', 'sand castle', 'bucket', 'spade', 'bucket and spade', 'deckchair', 'deck chair', 'parasol', 'umbrella', 'windbreak', 'beach hut', 'ice cream', 'lifeguard', 'sun cream', 'suncream', 'sunscreen', 'starfish', 'jellyfish', 'driftwood', 'dog', 'donkey', 'pier', 'dunes', 'sand dunes', 'beach ball', 'sunglasses', 'flip flops', 'people', 'tourists', 'sun lounger', 'surfer', 'surfboard', 'boat', 'chips', 'fish and chips', 'swimmers', 'rock pool', 'litter', 'rubbish', 'plastic', 'footprints', 'children', 'kids', 'picnic', 'sandwich'],
-      deep: ['sea glass', 'mermaids purse', 'cuttlefish bone', 'cuttlebone', 'groyne', 'razor clam', 'razor shell', 'worm casts', 'lugworm', 'barnacles', 'limpets', 'periwinkles', 'mussels', 'cockles', 'oysters', 'fossils', 'ammonite', 'marram grass', 'kite', 'metal detector', 'message in a bottle', 'seal', 'candyfloss', 'candy floss', 'sandy sandwich', 'lighthouse', 'lifeboat', 'punch and judy', 'crazy golf', 'windsurfer', 'bodyboard', 'wetsuit', 'shark egg', 'egg case', 'sea urchin', 'anemone', 'sea anemone', 'coral', 'kelp', 'bladderwrack', 'samphire', 'shipwreck', 'treasure', 'beach volleyball', 'frisbee', '99 flake', 'flake', 'seal pup', 'oystercatcher', 'tern', 'puffin', 'tide', 'tide line', 'moat'],
-      nope: {}
-    },
-    {
-      q: 'Name a swimming club in England that competes at nationals', short: 'English club', mode: 'exact', core: clubCore,
-      popular: ['Loughborough', 'Bath', 'Stockport Metro'],
-      special: ['city of cambridge', 'cambridge', 'cocsc', 'cocs', 'coc', 'cambridge university', 'city of cambridge swimming club'],
-      shallow: ['loughborough', 'loughborough university', 'bath', 'team bath', 'university of bath', 'city of sheffield', 'sheffield', 'stockport metro', 'stockport', 'nova centurion', 'nova', 'city of manchester', 'manchester', 'co leeds', 'city of leeds', 'leeds', 'millfield'],
-      mid: ['ellesmere college titans', 'ellesmere college', 'ellesmere', 'titans', 'repton', 'derventio excel', 'derventio', 'guildford city', 'guildford', 'camden swiss cottage', 'camden', 'swiss cottage', 'barnet copthall', 'barnet', 'copthall', 'plymouth leander', 'plymouth', 'portsmouth northsea', 'portsmouth', 'northsea', 'city of liverpool', 'liverpool', 'newcastle swim team', 'newcastle', 'norwich swan', 'norwich', 'huntingdon piranhas', 'huntingdon', 'city of peterborough', 'peterborough', 'ipswich', 'st neots swans', 'st neots', 'saint neots'],
-      deep: ['wycombe district', 'wycombe', 'city of birmingham', 'birmingham', 'hatfield', 'beckenham', 'kings lynn stingrays', 'kings lynn', 'stingrays', 'milton keynes', 'city of oxford', 'oxford', 'chelmsford', 'bracknell and wokingham', 'bracknell', 'wokingham', 'reading', 'exeter city', 'exeter', 'bristol henleaze', 'henleaze', 'swindon dolphin', 'swindon', 'warrington warriors', 'warrington', 'trafford metro', 'trafford', 'city of coventry', 'coventry', 'leicester sharks', 'leicester', 'team southampton', 'southampton'],
-      nope: {}
-    }
-  ];
-
-  var RACES = [
-    { id: 'r1', name: 'Race 1', prompts: RACE1 },
-    { id: 'r2', name: 'Race 2', prompts: RACE2 },
-    { id: 'r3', name: 'Race 3', prompts: RACE3 }
-  ];
+  var LIST_ORDER = ['special', 'plankton', 'schooler', 'rare', 'deep', 'krill'];
 
   /* ---------- Matching ---------- */
+  var CLUB_FILLER = ['city', 'of', 'co', 'swimming', 'swim', 'club', 'sc', 'asc', 'aquatic', 'aquatics', 'team', 'the', 'and', 'university', 'uni', 'metro', 'performance', 'centre', 'center', 'squad'];
+  var CORES = {
+    river: function (x) { return x.replace(/^(the )?(river |r )/, '').replace(/ river$/, '').trim(); },
+    club: function (x) { return x.split(' ').filter(function (w) { return CLUB_FILLER.indexOf(w) === -1; }).join(' '); },
+    sea: function (x) { return x.replace(/ (ocean|sea)$/, '').trim(); },
+    title: function (x) { return x.replace(/^(the|a|an) /, '').trim(); },
+    shark: function (x) { return x.replace(/ shark$/, '').trim(); },
+    lake: function (x) { return x.replace(/^(lake|loch|lough|llyn) /, '').replace(/ (lake|water)$/, '').trim(); },
+    ship: function (x) { return x.replace(/^((the|hms|rms|ss|uss|hmy|mv|ms|hmt|rv) )+/, '').trim(); }
+  };
   function norm(s) {
-    return s.toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/&/g, ' and ')
-      .replace(/['’‘`]/g, '')
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
+    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/&/g, ' and ').replace(/['’‘`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
-  function stripLead(n) {
-    return n.replace(/^(a pair of|pair of|some|the|an|a|my|your)\s+/, '');
-  }
+  function stripLead(n) { return n.replace(/^(a pair of|pair of|some|the|an|a|my|your)\s+/, ''); }
   function variants(n) {
     var v = [n];
     if (n.length > 3 && n.slice(-1) === 's') v.push(n.slice(0, -1));
@@ -696,45 +375,48 @@
   }
   function lev(a, b) {
     if (a === b) return 0;
-    var prev = [], cur = [], i, j;
+    var prev = [], cur, i, j;
     for (j = 0; j <= b.length; j++) prev[j] = j;
     for (i = 1; i <= a.length; i++) {
       cur = [i];
-      for (j = 1; j <= b.length; j++) {
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      }
+      for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       prev = cur;
     }
     return prev[b.length];
   }
-  function listFor(p, tier) {
-    return tier === 'nope' ? Object.keys(p.nope || {}) : (p[tier] || []);
+  function prepOf(p) { return p.core && CORES[p.core] ? CORES[p.core] : function (s) { return s; }; }
+  function entries(p) {
+    if (p._entries) return p._entries;
+    var prep = prepOf(p), out = [];
+    Object.keys(p.nope || {}).forEach(function (raw) { out.push({ key: prep(stripLead(norm(raw))), raw: raw, tier: 'nope' }); });
+    LIST_ORDER.forEach(function (t) {
+      (p[t] || []).forEach(function (raw) {
+        var k = prep(stripLead(norm(raw)));
+        if (k) out.push({ key: k, raw: raw, tier: t });
+      });
+    });
+    p._entries = out;
+    return out;
   }
-  function result(p, tier, entry) {
-    return { tier: tier, msg: tier === 'nope' ? p.nope[entry] : '' };
-  }
-  function nope(msg) { return { tier: 'nope', msg: msg, full: true }; }
+  function hit(p, e) { return e.tier === 'nope' ? { tier: 'nope', msg: p.nope[e.raw] } : { tier: e.tier }; }
+  function nope(msg) { return { tier: 'nope', msg: msg }; }
 
   var EVENT_TABLE = {
-    free:   { 50: 'shallow', 100: 'shallow', 200: 'mid', 400: 'mid', 800: 'deep', 1500: 'deep' },
-    back:   { 50: 'deep', 100: 'shallow', 200: 'mid' },
-    breast: { 50: 'deep', 100: 'shallow', 200: 'mid' },
-    fly:    { 50: 'deep', 100: 'shallow', 200: 'mid' },
-    im:     { 200: 'mid', 400: 'mid' }
+    free: { 50: 'plankton', 100: 'plankton', 200: 'schooler', 400: 'schooler', 800: 'rare', 1500: 'rare' },
+    back: { 50: 'krill', 100: 'plankton', 200: 'schooler' },
+    breast: { 50: 'krill', 100: 'plankton', 200: 'schooler' },
+    fly: { 50: 'krill', 100: 'plankton', 200: 'schooler' },
+    im: { 200: 'schooler', 400: 'schooler' }
   };
   var STROKE_NAMES = { free: 'freestyle', back: 'backstroke', breast: 'breaststroke', fly: 'butterfly', im: 'individual medley' };
-
   function matchEvent(raw) {
     var s = raw.toLowerCase().replace(/(\d)[,.](\d{3})/g, '$1$2').replace(/×/g, 'x');
     s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ');
     s = s.replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2').replace(/\s+/g, ' ').trim();
     if (!s) return { tier: 'none' };
     var bad = nope('That’s not an Olympic event. Try another!');
-    if (/\b(diving|dive|water polo|polo|artistic|synchronised|synchronized|synchro)\b/.test(s)) {
-      return nope('That’s a different aquatics sport! Try a swimming event.');
-    }
+    if (/\b(diving|dive|water polo|polo|artistic|synchronised|synchronized|synchro)\b/.test(s)) return nope('That’s a different aquatics sport! Try a swimming event.');
     if (/\b(marathon|open water)\b/.test(s) || /\b10 ?km?\b/.test(s) || /\b10000\b/.test(s)) return { tier: 'deep' };
-
     var relayM = s.match(/\b(\d) ?x ?(\d+)\b/);
     var relay = !!relayM || /\brelay\b/.test(s);
     var leg = relayM ? parseInt(relayM[2], 10) : null;
@@ -748,17 +430,13 @@
     var mixed = /\bmixed\b/.test(rest);
     var dm = rest.match(/\b(\d+)\b/);
     var dist = dm ? parseInt(dm[1], 10) : null;
-
     if (relay) {
       if (!leg && dist) leg = dist;
-      if (stroke === 'im') {
-        if (leg && leg !== 100) return bad;
-        return { tier: mixed ? 'deep' : 'mid' };
-      }
+      if (stroke === 'im') { if (leg && leg !== 100) return bad; return { tier: mixed ? 'deep' : 'schooler' }; }
       if (stroke === null || stroke === 'free') {
         if (mixed) return nope('The Olympic mixed relay is the medley one. Try again!');
-        if (leg === 100) return { tier: 'shallow' };
-        if (leg === 200) return { tier: 'mid' };
+        if (leg === 100) return { tier: 'plankton' };
+        if (leg === 200) return { tier: 'rare' };
         if (!leg) return nope('Which one: 4x100m or 4x200m?');
         return bad;
       }
@@ -775,106 +453,75 @@
     if (p.mode === 'event') return matchEvent(raw);
     var n = norm(raw);
     if (!n) return { tier: 'none' };
-
     if (p.mode === 'keywords') {
-      var kwTiers = ['shallow', 'mid', 'deep'];
-      for (var k = 0; k < kwTiers.length; k++) {
-        var kws = p[kwTiers[k]];
+      var order = ['krill', 'plankton', 'schooler', 'rare', 'deep'];
+      for (var k = 0; k < order.length; k++) {
+        var kws = p[order[k]] || [];
         for (var w = 0; w < kws.length; w++) {
-          if (new RegExp('(^| )' + kws[w]).test(n)) return { tier: kwTiers[k] };
+          if (new RegExp('(^| )' + kws[w].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n)) return { tier: order[k] };
         }
       }
       return { tier: 'uncharted' };
     }
-
-    var prep = p.core || function (s) { return s; };
+    var prep = prepOf(p);
     n = prep(stripLead(n));
     if (!n) return { tier: 'uncharted' };
-    var inV = variants(n);
-    var order = ['nope', 'special', 'shallow', 'mid', 'deep'];
-    var t, list, e, i, x, y, ev;
-
-    for (t = 0; t < order.length; t++) {
-      list = listFor(p, order[t]);
-      for (i = 0; i < list.length; i++) {
-        ev = variants(prep(list[i]));
-        for (x = 0; x < ev.length; x++) {
-          for (y = 0; y < inV.length; y++) {
-            if (ev[x] === inV[y]) return result(p, order[t], list[i]);
-          }
-        }
-      }
+    var inV = variants(n), list = entries(p), i, x, y, e;
+    for (i = 0; i < list.length; i++) {
+      var ev = variants(list[i].key);
+      for (x = 0; x < ev.length; x++) for (y = 0; y < inV.length; y++) if (ev[x] === inV[y]) return hit(p, list[i]);
     }
-    for (t = 0; t < order.length; t++) {
-      list = listFor(p, order[t]);
-      for (i = 0; i < list.length; i++) {
-        e = prep(list[i]);
-        var thr = e.length >= 9 ? 2 : e.length >= 5 ? 1 : 0;
-        if (thr && lev(n, e) <= thr) return result(p, order[t], list[i]);
-      }
+    for (i = 0; i < list.length; i++) {
+      e = list[i].key;
+      var thr = e.length >= 9 ? 2 : e.length >= 5 ? 1 : 0;
+      if (thr && lev(n, e) <= thr) return hit(p, list[i]);
     }
     if (p.mode === 'names' && n.indexOf(' ') === -1 && n.length >= 4) {
-      for (t = 0; t < order.length; t++) {
-        list = listFor(p, order[t]);
-        for (i = 0; i < list.length; i++) {
-          var last = list[i].split(' ').pop();
-          if (last === n || (last.length >= 6 && lev(last, n) <= 1)) return result(p, order[t], list[i]);
-        }
+      for (i = 0; i < list.length; i++) {
+        var last = list[i].key.split(' ').pop();
+        if (last === n || (last.length >= 6 && lev(last, n) <= 1)) return hit(p, list[i]);
       }
     }
-    if (p.mode === 'contains') {
-      return n.indexOf(p.needle) !== -1 ? { tier: 'deep' } : nope('It needs “' + p.needle + '” in it! Try another.');
-    }
-    if (p.mode === 'prefix') {
-      return n.replace(/ /g, '').indexOf(p.needle) === 0 ? { tier: 'deep' } : nope('It needs to start with “' + p.needle + '”! Try another.');
-    }
+    if (p.mode === 'contains') return n.indexOf(p.needle) !== -1 ? { tier: p.unlisted || 'rare' } : nope('It needs “' + p.needle + '” in it! Try another.');
+    if (p.mode === 'prefix') return n.replace(/ /g, '').indexOf(p.needle) === 0 ? { tier: p.unlisted || 'rare' } : nope('It needs to start with “' + p.needle + '”! Try another.');
     return { tier: 'uncharted' };
   }
 
-  /* ---------- Storage (this device only) ---------- */
-  var PLAYER_KEY = 'swimillion-player';
-  var SCORES_KEY = 'swimillion-scores';
-
-  function readPlayer() {
-    try { return localStorage.getItem(PLAYER_KEY) || ''; } catch (e) { return ''; }
-  }
-  function writePlayer(name) {
-    try { localStorage.setItem(PLAYER_KEY, name); } catch (e) {}
-  }
-  var memScores = { players: {} };
-  function loadScores() {
+  /* ---------- Dates (UK time) ---------- */
+  function londonParts(d) {
+    var o = {};
     try {
-      var raw = localStorage.getItem(SCORES_KEY);
-      if (raw) {
-        var d = JSON.parse(raw);
-        if (d && d.players) { memScores = d; return d; }
-      }
-    } catch (e) {}
-    return memScores;
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+    } catch (e) {
+      o = { year: String(d.getFullYear()), month: ('0' + (d.getMonth() + 1)).slice(-2), day: ('0' + d.getDate()).slice(-2), hour: String(d.getHours()), minute: String(d.getMinutes()), second: String(d.getSeconds()) };
+    }
+    if (o.hour === '24') o.hour = '0';
+    return o;
   }
-  function saveScores(d) {
-    memScores = d;
-    try { localStorage.setItem(SCORES_KEY, JSON.stringify(d)); } catch (e) {}
+  function todayKey() { var o = londonParts(new Date()); return o.year + '-' + o.month + '-' + o.day; }
+  function dayIndexFor(key) {
+    var a = Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10));
+    var b = Date.UTC(START.y, START.m - 1, START.d);
+    var diff = Math.round((a - b) / 86400000);
+    if (diff < 0) diff = 0;
+    return (diff + 3) % DAYS.length;
   }
-  function keyFor(name) { return 'p:' + name.trim().toLowerCase(); }
+  function prettyDate(key) {
+    var d = new Date(Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10), 12));
+    try { return new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d); } catch (e) { return key; }
+  }
+  function countdownText() {
+    var o = londonParts(new Date());
+    var left = 86400 - (+o.hour * 3600 + +o.minute * 60 + +o.second);
+    var h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60);
+    return 'Next dive in ' + h + 'h ' + m + 'm';
+  }
 
-  /* ---------- Shared leaderboard (Firebase Firestore) ---------- */
-  // Fill these in to share scores across phones. Left empty, scores stay on this device.
-  var SHARED = { projectId: 'swimillion', apiKey: 'AIzaSyCaqfwBPYJI_9CB0uvDAQpF8FEt6UyFBBA' };
-  function sharedOn() { return !!SHARED.projectId; }
-  function remoteBase() {
-    return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(SHARED.projectId) + '/databases/(default)/documents/scores';
-  }
-  function withKey(url) {
-    return SHARED.apiKey ? url + (url.indexOf('?') === -1 ? '?' : '&') + 'key=' + encodeURIComponent(SHARED.apiKey) : url;
-  }
-  function timedFetch(url, opts) {
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
-    opts = opts || {};
-    if (ctrl) opts.signal = ctrl.signal;
-    return fetch(url, opts).finally(function () { clearTimeout(t); });
-  }
+  /* ---------- Storage ---------- */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function keyFor(name) { return name.trim().toLowerCase(); }
   function slug(name) {
     var s = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     if (s) return s;
@@ -882,446 +529,437 @@
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
     return 'player-' + h.toString(36);
   }
-  function docId(raceId) { return raceId + '_' + slug(player); }
-  function intOf(f) { return f ? parseInt(f.integerValue, 10) || 0 : 0; }
-  function parseDoc(doc) {
+  function resultKey(day) { return 'swimillion-dive-' + day + '-' + slug(player); }
+  function loadLocalResult(day) { try { var r = JSON.parse(lsGet(resultKey(day)) || 'null'); return r && r.answers ? r : null; } catch (e) { return null; } }
+  function saveLocalResult(day, r) { lsSet(resultKey(day), JSON.stringify(r)); }
+  function localBoardKey(day) { return 'swimillion-board-' + day; }
+  function loadLocalBoard(day) { try { return JSON.parse(lsGet(localBoardKey(day)) || '[]'); } catch (e) { return []; } }
+  function addLocalBoard(day, r) {
+    var list = loadLocalBoard(day).filter(function (x) { return keyFor(x.name) !== keyFor(r.name); });
+    list.push(r);
+    lsSet(localBoardKey(day), JSON.stringify(list));
+  }
+
+  /* ---------- Shared leaderboard (Firestore) ---------- */
+  function sharedOn() { return !!SHARED.projectId; }
+  function base() { return 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(SHARED.projectId) + '/databases/(default)/documents'; }
+  function withKey(url) { return SHARED.apiKey ? url + (url.indexOf('?') === -1 ? '?' : '&') + 'key=' + encodeURIComponent(SHARED.apiKey) : url; }
+  function timedFetch(url, opts) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    opts = opts || {};
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function toDoc(r) {
+    return { fields: {
+      name: { stringValue: r.name },
+      day: { stringValue: r.day },
+      depth: { integerValue: String(r.depth) },
+      answers: { arrayValue: { values: r.answers.map(function (a) {
+        return { mapValue: { fields: { a: { stringValue: String(a.a || '').slice(0, 60) }, t: { stringValue: a.t }, m: { integerValue: String(a.m) } } } };
+      }) } }
+    } };
+  }
+  function fromDoc(doc) {
     var f = doc.fields || {};
+    var vals = (f.answers && f.answers.arrayValue && f.answers.arrayValue.values) || [];
     return {
       name: f.name ? f.name.stringValue : '?',
-      race: f.race ? f.race.stringValue : '',
-      best: intOf(f.best),
-      bestAttempt: intOf(f.bestAttempt),
-      attempts: intOf(f.attempts)
+      day: f.day ? f.day.stringValue : '',
+      depth: f.depth ? parseInt(f.depth.integerValue, 10) || 0 : 0,
+      answers: vals.map(function (v) {
+        var m = (v.mapValue && v.mapValue.fields) || {};
+        return { a: m.a ? m.a.stringValue : '', t: m.t ? m.t.stringValue : 'none', m: m.m ? parseInt(m.m.integerValue, 10) || 0 : 0 };
+      })
     };
   }
-  function getRemote(id) {
-    return timedFetch(withKey(remoteBase() + '/' + encodeURIComponent(id))).then(function (res) {
+  function saveRemote(r) {
+    var url = withKey(base() + '/dives?documentId=' + encodeURIComponent(r.day + '_' + slug(r.name)));
+    return timedFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(toDoc(r)) })
+      .then(function (res) { if (res.status === 409) return 'exists'; if (!res.ok) throw new Error('save ' + res.status); return 'saved'; });
+  }
+  function getRemoteMine(day) {
+    var url = withKey(base() + '/dives/' + encodeURIComponent(day + '_' + slug(player)));
+    return timedFetch(url).then(function (res) {
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error('read ' + res.status);
-      return res.json().then(parseDoc);
+      if (!res.ok) throw new Error('get ' + res.status);
+      return res.json().then(fromDoc);
     });
   }
-  function putRemote(id, r) {
-    var body = { fields: {
-      name: { stringValue: player },
-      race: { stringValue: r.race },
-      best: { integerValue: String(r.best) },
-      bestAttempt: { integerValue: String(r.bestAttempt) },
-      attempts: { integerValue: String(r.attempts) }
-    } };
-    return timedFetch(withKey(remoteBase() + '/' + encodeURIComponent(id)), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    }).then(function (res) { if (!res.ok) throw new Error('write ' + res.status); });
-  }
-  function listRemote() {
-    return timedFetch(withKey(remoteBase() + '?pageSize=300')).then(function (res) {
-      if (!res.ok) throw new Error('list ' + res.status);
-      return res.json();
-    }).then(function (j) { return (j.documents || []).map(parseDoc); });
+  function listRemote(day) {
+    var body = { structuredQuery: { from: [{ collectionId: 'dives' }], where: { fieldFilter: { field: { fieldPath: 'day' }, op: 'EQUAL', value: { stringValue: day } } }, limit: 300 } };
+    return timedFetch(withKey(base() + ':runQuery'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) { if (!res.ok) throw new Error('list ' + res.status); return res.json(); })
+      .then(function (arr) { return (arr || []).filter(function (x) { return x && x.document; }).map(function (x) { return fromDoc(x.document); }); });
   }
 
-  function recordLocal(raceId, total) {
-    var d = loadScores();
-    var k = keyFor(player);
-    var rec = d.players[k] || { name: player };
-    rec.name = player;
-    var r = rec[raceId] || { attempts: 0, best: -1, bestAttempt: 0 };
-    var prevBest = r.best;
-    r.attempts += 1;
-    var isNew = total > r.best;
-    if (isNew) { r.best = total; r.bestAttempt = r.attempts; }
-    rec[raceId] = r;
-    d.players[k] = rec;
-    saveScores(d);
-    return { isNew: isNew, first: r.attempts === 1, prevBest: prevBest, rec: r };
-  }
-  function recordResult(raceId, total) {
-    var local = recordLocal(raceId, total);
-    if (!sharedOn()) return Promise.resolve(local);
-    var id = docId(raceId);
-    return getRemote(id).then(function (remote) {
-      var r = remote ? { attempts: remote.attempts, best: remote.best, bestAttempt: remote.bestAttempt } : { attempts: 0, best: -1, bestAttempt: 0 };
-      var prevBest = r.best;
-      r.attempts += 1;
-      var isNew = total > r.best;
-      if (isNew) { r.best = total; r.bestAttempt = r.attempts; }
-      r.race = raceId;
-      return putRemote(id, r).then(function () {
-        return { isNew: isNew, first: r.attempts === 1, prevBest: prevBest, rec: r };
-      });
-    }).catch(function () {
-      local.offline = true;
-      return local;
-    });
-  }
-
-  function hasPlayed(raceId) {
-    var rec = loadScores().players[keyFor(player)];
-    return !!(rec && rec[raceId] && rec[raceId].attempts > 0);
-  }
-
-  /* ---------- Elements and state ---------- */
+  /* ---------- State ---------- */
   var $ = function (id) { return document.getElementById(id); };
-  var screens = ['name', 'start', 'prompt', 'reveal', 'results', 'board'];
-  var player = readPlayer();
-  var raceIdx = 0, idx = 0, answers = [], depth = 0, deadline = 0, timerId = null, locked = false;
-  var boardRace = 'r1';
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SCREENS = ['name', 'home', 'prompt', 'reveal', 'results', 'board', 'player'];
+  var player = lsGet('swimillion-player') || '';
+  var today = todayKey();
+  var dIdx = dayIndexFor(today);
+  var prompts = DAYS[dIdx];
+  var practice = false, idx = 0, answers = [], depth = 0, locked = false, timerId = null, deadline = 0;
+  var myResult = null, board = [], boardMode = 'shared', boardFrom = 'home', countdownId = null;
+  var C = 2 * Math.PI * 102;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var swimNext = false;
+  var SWIM_MS = 1500;
+  function playSwim() {
+    if (reduceMotion) return false;
+    var el = $('swimmer');
+    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    return true;
+  }
 
-  function race() { return RACES[raceIdx]; }
   function fmt(m) { return m.toLocaleString('en-GB') + ' m'; }
   function show(name) {
-    screens.forEach(function (s) { $('screen-' + s).hidden = (s !== name); });
+    SCREENS.forEach(function (s) { $('screen-' + s).hidden = (s !== name); });
     window.scrollTo(0, 0);
   }
+  function setDive(f) { document.documentElement.style.setProperty('--dive', String(Math.max(0, Math.min(1, f)))); }
+  function setArc(el, frac) {
+    el.setAttribute('stroke-dasharray', C.toFixed(1));
+    el.setAttribute('stroke-dashoffset', (C * (1 - Math.max(0, Math.min(1, frac)))).toFixed(1));
+  }
+  function zoneFor(t) {
+    if (t >= 7000) return 'One in a Krillion';
+    if (t >= 6000) return 'The abyss';
+    if (t >= 4000) return 'Midnight zone';
+    if (t >= 2000) return 'Twilight zone';
+    return 'Sunlight zone';
+  }
+  function dayLabel() { return 'Day ' + (dIdx + 1); }
+  function refreshDay() {
+    var k = todayKey();
+    if (k !== today) { today = k; dIdx = dayIndexFor(today); prompts = DAYS[dIdx]; myResult = null; }
+  }
+  function chip(t) {
+    var T = TIERS[t] || TIERS.none;
+    var s = document.createElement('span');
+    s.className = 'chip';
+    s.style.background = T.bg; s.style.color = T.fg;
+    s.textContent = T.name;
+    return s;
+  }
+  var CHEVRON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 L15 12 L9 18" fill="none" stroke="#b9d6e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 
-  /* ---------- Ocean colour and gauge ---------- */
-  function hexToRgb(h) {
-    h = h.replace('#', '').trim();
-    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
-    var n = parseInt(h, 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-  function paintOcean() {
-    var cs = getComputedStyle(document.documentElement);
-    var top = hexToRgb(cs.getPropertyValue('--ocean-top'));
-    var bot = hexToRgb(cs.getPropertyValue('--ocean-bottom'));
-    var f = Math.min(1, depth / MAX);
-    var e = Math.pow(f, 0.85);
-    var c = top.map(function (v, i) { return Math.round(v + (bot[i] - v) * e); });
-    document.body.style.backgroundColor = 'rgb(' + c.join(',') + ')';
-    document.documentElement.style.setProperty('--tiles', String(Math.max(0, 1 - f * 2.4)));
-    $('marker').style.top = (f * 100) + '%';
-  }
-  function buildTicks() {
-    var html = '';
-    for (var k = 0; k <= 7; k++) {
-      html += '<span class="tick" style="top:' + (k / 7 * 100) + '%">' + (k === 0 ? '0' : k + 'k') + '</span>';
-    }
-    $('ticks').innerHTML = html;
-  }
-  function bubbles() {
-    if (reduceMotion) return;
-    var r = $('marker').getBoundingClientRect();
-    for (var i = 0; i < 7; i++) {
-      var b = document.createElement('span');
-      b.className = 'bubble';
-      b.style.left = (r.left + r.width / 2 + (Math.random() * 16 - 8)) + 'px';
-      b.style.top = (r.top + (Math.random() * 10)) + 'px';
-      b.style.setProperty('--dx', (Math.random() * 30 - 15) + 'px');
-      b.style.animationDelay = (i * 0.08) + 's';
-      var size = 5 + Math.random() * 7;
-      b.style.width = size + 'px';
-      b.style.height = size + 'px';
-      b.addEventListener('animationend', function () { this.remove(); });
-      document.body.appendChild(b);
-    }
-  }
-
-  /* ---------- Player ---------- */
+  /* ---------- Name ---------- */
   function openName() {
-    depth = 0; paintOcean();
-    var inp = $('player-input');
-    inp.value = player;
+    setDive(0);
+    $('player-input').value = player;
     $('player-error').textContent = '';
     show('name');
-    inp.focus();
+    $('player-input').focus();
   }
   function savePlayer() {
     var v = $('player-input').value.trim().replace(/\s+/g, ' ');
-    if (!v) {
-      $('player-error').textContent = 'Type a name first.';
-      $('player-input').focus();
-      return;
-    }
+    if (!v) { $('player-error').textContent = 'Type a name first.'; $('player-input').focus(); return; }
     player = v;
-    writePlayer(v);
-    goStart();
+    lsSet('swimillion-player', v);
+    myResult = null;
+    goHome();
   }
 
-  function goStart() {
-    if (!player) { openName(); return; }
-    depth = 0;
-    paintOcean();
+  /* ---------- Home ---------- */
+  function renderHome() {
+    $('home-day').textContent = dayLabel() + ' · ' + prettyDate(today);
     $('player-name').textContent = player;
-    $('start-r2').hidden = !hasPlayed('r1');
-    $('start-r3').hidden = !hasPlayed('r2');
-    show('start');
+    var done = !!myResult;
+    $('home-primary').textContent = done ? 'See my results' : 'Start today’s dive';
+    $('home-practice').hidden = !done;
+    $('home-countdown').textContent = (done ? 'You’ve done today’s dive. ' : '') + countdownText();
+  }
+  function goHome() {
+    if (!player) { openName(); return; }
+    refreshDay();
+    setDive(0);
+    myResult = loadLocalResult(today);
+    renderHome();
+    show('home');
+    if (!myResult && sharedOn()) {
+      var forDay = today, forPlayer = player;
+      getRemoteMine(forDay).then(function (r) {
+        if (r && forDay === today && forPlayer === player) { myResult = r; saveLocalResult(forDay, r); renderHome(); }
+      }).catch(function () {});
+    }
+    clearInterval(countdownId);
+    countdownId = setInterval(function () {
+      if (!$('screen-home').hidden) {
+        var before = today; refreshDay();
+        if (before !== today) { goHome(); return; }
+        renderHome();
+      }
+    }, 30000);
+  }
+  function homePrimary() {
+    if (myResult) { practice = false; showResults(myResult, false); }
+    else startDive(false);
   }
 
-  /* ---------- Dive flow ---------- */
-  function startRace(i) {
-    raceIdx = i; idx = 0; answers = []; depth = 0;
-    paintOcean();
+  /* ---------- Dive ---------- */
+  function startDive(isPractice) {
+    refreshDay();
+    practice = isPractice; idx = 0; answers = []; depth = 0;
+    setDive(0);
     openPrompt();
   }
-
   function openPrompt() {
-    var p = race().prompts[idx];
-    $('count').textContent = race().name + ' · Prompt ' + (idx + 1) + ' of ' + race().prompts.length;
-    $('prompt').textContent = p.q;
+    var p = prompts[idx];
+    $('prompt-pill').textContent = dayLabel() + ' · Prompt ' + (idx + 1) + ' of ' + prompts.length + (practice ? ' · Practice' : '');
+    $('prompt-text').textContent = p.q;
+    $('prompt-depth').textContent = fmt(depth);
+    var dots = $('prompt-dots'); dots.innerHTML = '';
+    for (var i = 0; i < prompts.length; i++) { var d = document.createElement('span'); d.className = 'dot' + (i < idx ? ' done' : i === idx ? ' now' : ''); dots.appendChild(d); }
     var input = $('answer');
     input.value = '';
-    $('error').textContent = '';
-    $('timer').classList.remove('warn');
-    $('fill').style.width = '100%';
-    $('secs').textContent = SECONDS;
+    $('answer-error').textContent = '';
     show('prompt');
     locked = false;
     input.focus();
-    deadline = Date.now() + SECONDS * 1000;
+    var swimDelay = (swimNext && playSwim()) ? SWIM_MS : 0;
+    swimNext = false;
+    deadline = Date.now() + SECONDS * 1000 + swimDelay;
     clearInterval(timerId);
+    tick();
     timerId = setInterval(tick, 100);
   }
-
   function tick() {
     var rem = Math.max(0, deadline - Date.now());
-    $('fill').style.width = (rem / (SECONDS * 1000) * 100) + '%';
-    $('secs').textContent = Math.ceil(rem / 1000);
-    if (rem <= 5000) $('timer').classList.add('warn');
+    var arc = $('timer-arc');
+    setArc(arc, rem / (SECONDS * 1000));
+    arc.setAttribute('stroke', rem <= 5000 ? '#ff8a7a' : '#8fdce8');
+    $('prompt-secs').textContent = Math.min(SECONDS, Math.ceil(rem / 1000)) + ' s left';
     if (rem <= 0) lockIn(true);
   }
-
   function showError(msg) {
-    $('error').textContent = msg;
+    $('answer-error').textContent = msg;
     var inp = $('answer');
-    inp.classList.remove('shake');
-    void inp.offsetWidth;
-    inp.classList.add('shake');
+    inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
   }
-
   function lockIn(timedOut) {
     if (locked) return;
     var input = $('answer');
     var raw = input.value.trim();
-    var p = race().prompts[idx];
+    var p = prompts[idx];
     var res = match(p, raw);
-    var valid = res.tier === 'shallow' || res.tier === 'mid' || res.tier === 'deep' || res.tier === 'special';
+    var valid = !!TIERS[res.tier] && res.tier !== 'none';
     if (!timedOut && !valid) {
       var msg;
       if (!raw) msg = 'Type an answer first.';
-      else if (res.tier === 'nope') msg = res.full ? res.msg : res.msg + ' Try another.';
+      else if (res.tier === 'nope') msg = /try|again|\?$/i.test(res.msg) ? res.msg : res.msg + ' Try another.';
       else msg = 'That’s not on the list. Try another!';
       showError(msg);
-      input.focus();
-      input.select();
+      input.focus(); input.select();
       return;
     }
-    if (!valid) res = { tier: 'none', msg: raw ? 'Time ran out before you found one on the list.' : '' };
+    var note = null;
+    if (!valid) { res = { tier: 'none' }; if (raw) note = 'Time ran out before you found one on the list.'; }
     locked = true;
     clearInterval(timerId);
     input.blur();
-    var tier = TIERS[res.tier];
-    answers.push({ raw: raw, tier: res.tier });
-    depth += tier.m;
-
-    $('your-answer').textContent = raw ? 'You said “' + raw + '”' : 'No answer';
-    var tn = $('tier-name');
-    tn.textContent = tier.name;
-    tn.className = 'tier-name t-' + res.tier;
-    $('gain').textContent = '+' + fmt(tier.m);
-    $('note').textContent = (res.tier === 'none' && res.msg) ? res.msg : tier.note;
-    $('popular').textContent = 'Most people say: ' + p.popular.join(', ');
-    $('next').textContent = idx === race().prompts.length - 1 ? 'See how deep you got' : 'Dive deeper';
+    var T = TIERS[res.tier];
+    answers.push({ a: raw, t: res.tier, m: T.m });
+    depth += T.m;
+    setDive(depth / MAX);
+    $('reveal-pill').textContent = $('prompt-pill').textContent;
+    $('reveal-depth').textContent = fmt(depth);
+    $('reveal-zone').textContent = zoneFor(depth);
+    setArc($('reveal-arc'), depth / MAX);
+    $('reveal-answer').textContent = raw ? 'You said “' + raw + '”' : 'No answer';
+    var tn = $('reveal-tier'); tn.textContent = T.name; tn.style.color = T.color;
+    $('reveal-gain').textContent = '+' + fmt(T.m);
+    $('reveal-note').textContent = note || T.note;
+    $('reveal-popular').textContent = 'Most people say: ' + (p.popular || []).join(', ');
+    $('next').textContent = idx === prompts.length - 1 ? 'See your results' : 'Dive deeper';
     show('reveal');
-    paintOcean();
-    if (tier.m > 0) bubbles();
     $('next').focus({ preventScroll: true });
   }
-
   function next() {
     idx++;
-    if (idx < race().prompts.length) openPrompt();
-    else showResults();
+    if (idx < prompts.length) { swimNext = true; openPrompt(); return; }
+    var r = { name: player, day: today, depth: depth, answers: answers.slice() };
+    if (practice) { showResults(r, true); return; }
+    myResult = r;
+    saveLocalResult(today, r);
+    addLocalBoard(today, r);
+    showResults(r, false, true);
   }
 
-  function zoneFor(t) {
-    if (t >= 7000) return ['One in a krillion', 'Seven rare answers out of seven. That’s as deep as it goes.'];
-    if (t >= 6000) return ['The abyss', 'Hardly anything lives this far down. Your brain is a strange and wonderful place.'];
-    if (t >= 4000) return ['Midnight zone', 'No sunlight reaches down here. Properly impressive diving.'];
-    if (t >= 2000) return ['Twilight zone', 'The light’s fading and the fish are getting weird. Solid dive.'];
-    return ['Sunlight zone', 'Warm, bright and very popular. Plenty of ocean left below you.'];
-  }
-
-  function showResults() {
-    var r = race();
-    depth = answers.reduce(function (s, a) { return s + TIERS[a.tier].m; }, 0);
-    var saving = recordResult(r.id, depth);
-
-    $('results-label').textContent = r.name + ' · You reached';
-    $('total').textContent = fmt(depth);
-    var z = zoneFor(depth);
-    $('zone').textContent = z[0];
-    $('zone-note').textContent = z[1];
-
-    var st = $('status');
-    st.textContent = sharedOn() ? 'Saving your score…' : '';
-    st.className = 'status';
-    $('results-board').innerHTML = '';
-    $('results-board-note').textContent = '';
-    saving.then(function (outcome) {
-      if (outcome.first) {
-        st.textContent = 'First attempt done. That’s your score to beat.';
-        st.className = 'status';
-      } else if (outcome.isNew) {
-        st.textContent = 'New high score! Your old best was ' + fmt(outcome.prevBest) + '.';
-        st.className = 'status new';
-      } else {
-        st.textContent = 'Your best is still ' + fmt(outcome.rec.best) + ', from attempt ' + outcome.rec.bestAttempt + '.';
-        st.className = 'status';
-      }
-      renderBoard($('results-board'), r.id, $('results-board-note'));
-    });
-
-    var ul = $('answers');
+  /* ---------- Results ---------- */
+  function renderAnswerList(ul, r, compare) {
     ul.innerHTML = '';
-    answers.forEach(function (a, i) {
-      var p = r.prompts[i];
+    var ps = DAYS[dayIndexFor(r.day || today)];
+    r.answers.forEach(function (a, i) {
+      var p = ps[i] || { short: 'Prompt ' + (i + 1) };
       var li = document.createElement('li');
-      var left = document.createElement('div');
-      var q = document.createElement('div'); q.className = 'q'; q.textContent = p.short;
-      var an = document.createElement('div'); an.className = 'a'; an.textContent = a.raw ? '“' + a.raw + '”' : 'No answer';
-      var t = document.createElement('div'); t.className = 't t-' + a.tier; t.textContent = TIERS[a.tier].label;
-      left.appendChild(q); left.appendChild(an); left.appendChild(t);
-      var m = document.createElement('div'); m.className = 'm'; m.textContent = fmt(TIERS[a.tier].m);
-      li.appendChild(left); li.appendChild(m);
+      var row = document.createElement('div'); row.className = 'arow';
+      var left = document.createElement('div'); left.className = 'aleft';
+      var q = document.createElement('span'); q.className = 'aq'; q.textContent = p.short;
+      var an = document.createElement('span'); an.className = 'aa'; an.textContent = a.a ? a.a : 'No answer';
+      left.appendChild(q); left.appendChild(an);
+      var right = document.createElement('div'); right.className = 'aright';
+      var m = document.createElement('span'); m.className = 'am'; m.textContent = fmt(a.m || 0);
+      right.appendChild(m); right.appendChild(chip(a.t));
+      row.appendChild(left); row.appendChild(right);
+      li.appendChild(row);
+      if (compare) {
+        var mine = compare.answers[i];
+        if (mine) {
+          var c = document.createElement('span'); c.className = 'cmp';
+          c.textContent = 'You: ' + (mine.a || 'No answer') + ' · ' + (TIERS[mine.t] || TIERS.none).name;
+          li.appendChild(c);
+        }
+      } else if (p.krillShow) {
+        var k = document.createElement('span'); k.className = 'krill';
+        k.textContent = a.t === 'krill' ? 'You found the One in a Krillion!' : 'One in a Krillion: ' + p.krillShow;
+        li.appendChild(k);
+      }
       ul.appendChild(li);
     });
-
-    $('results-board-title').textContent = r.name + ' leaderboard';
-
-    var primary = $('results-primary'), secondary = $('results-secondary');
-    var num = raceIdx + 1;
-    if (raceIdx < RACES.length - 1) {
-      primary.textContent = 'Continue to Race ' + (num + 1);
-      secondary.textContent = 'Try Race ' + num + ' again';
-      $('results-home').hidden = false;
-    } else {
-      primary.textContent = 'Try Race ' + num + ' again';
-      secondary.textContent = 'Back to start';
-      $('results-home').hidden = true;
-    }
+  }
+  function showResults(r, isPractice, justSaved) {
+    var ps = DAYS[dayIndexFor(r.day || today)];
+    setDive(r.depth / MAX);
+    $('res-pill').textContent = dayLabel() + (isPractice ? ' · Practice results' : ' · Results');
+    $('res-depth').textContent = fmt(r.depth);
+    $('res-zone').textContent = zoneFor(r.depth);
+    setArc($('res-arc'), r.depth / MAX);
+    $('res-place').textContent = isPractice ? 'Practice dive, not counted' : 'Saving your dive…';
+    $('res-sub').textContent = countdownText();
+    renderAnswerList($('res-answers'), r, null);
+    $('res-share-msg').textContent = '';
+    $('res-practice').textContent = isPractice ? 'Practise again' : 'Practise this dive again';
+    $('res-board').innerHTML = '<p class="empty">Loading…</p>';
+    $('res-board-note').textContent = '';
     show('results');
-    paintOcean();
+    var after = (!isPractice && justSaved && sharedOn()) ? saveRemote(r).catch(function () { return 'failed'; }) : Promise.resolve('skip');
+    after.then(function (status) {
+      return loadBoard(today).then(function () {
+        renderBoard($('res-board'), $('res-board-note'), 'results');
+        if (!isPractice) {
+          var pos = rankOf(player);
+          if (status === 'failed') $('res-place').textContent = 'Saved on this phone (couldn’t reach the online leaderboard)';
+          else if (pos) $('res-place').textContent = ordinal(pos) + ' of ' + board.length + ' today';
+          else $('res-place').textContent = 'Today’s dive done';
+        }
+      });
+    });
   }
-
-  function resultsPrimary() {
-    if (raceIdx < RACES.length - 1) startRace(raceIdx + 1);
-    else startRace(raceIdx);
+  function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function rankOf(name) {
+    for (var i = 0; i < board.length; i++) if (keyFor(board[i].name) === keyFor(name)) return i + 1;
+    return 0;
   }
-  function resultsSecondary() {
-    if (raceIdx < RACES.length - 1) startRace(raceIdx);
-    else goStart();
+  function shareDive() {
+    var r = myResult && $('res-pill').textContent.indexOf('Practice') === -1 ? myResult : { depth: depth, answers: answers };
+    var line = r.answers.map(function (a) { return (TIERS[a.t] || TIERS.none).emoji; }).join('');
+    var text = 'Swimillion ' + dayLabel() + ': ' + fmt(r.depth) + ' (' + zoneFor(r.depth) + ')\n' + line + '\n' + location.href.split('#')[0];
+    var msg = $('res-share-msg');
+    function copied() { msg.textContent = 'Copied! Paste it into a message.'; }
+    function manual() { msg.textContent = text; }
+    if (navigator.share) {
+      navigator.share({ text: text }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied, manual);
+    else manual();
   }
 
   /* ---------- Leaderboard ---------- */
-  var MEDALS = ['🥇', '🥈', '🥉'];
-  var boardReq = 0;
-  var TIE_NOTE = ' Ties go to whoever got there in fewer attempts.';
-  function localRows(raceId) {
-    var d = loadScores();
-    return Object.keys(d.players).map(function (k) {
-      var p = d.players[k];
-      return { key: k, name: p.name, r: p[raceId] };
-    }).filter(function (x) { return x.r && x.r.attempts > 0; });
+  function sortBoard(list) {
+    return list.slice().sort(function (a, b) { return (b.depth - a.depth) || a.name.localeCompare(b.name); });
   }
-  function renderBoard(ol, raceId, noteEl) {
-    var req = String(++boardReq);
-    ol.dataset.req = req;
-    if (!sharedOn()) {
-      drawRows(ol, localRows(raceId));
-      if (noteEl) noteEl.textContent = 'Everyone who’s played on this device.' + TIE_NOTE;
-      return;
+  function loadBoard(day) {
+    if (!sharedOn()) { board = sortBoard(loadLocalBoard(day)); boardMode = 'local'; return Promise.resolve(); }
+    return listRemote(day).then(function (list) { board = sortBoard(list); boardMode = 'shared'; })
+      .catch(function () { board = sortBoard(loadLocalBoard(day)); boardMode = 'failed'; });
+  }
+  function renderBoard(container, noteEl, from) {
+    container.innerHTML = '';
+    var canOpen = !!myResult;
+    if (!board.length) {
+      var e = document.createElement('p'); e.className = 'empty'; e.textContent = 'No dives yet today. Be the first!';
+      container.appendChild(e);
     }
-    ol.innerHTML = '<li class="empty">Loading the leaderboard…</li>';
-    if (noteEl) noteEl.textContent = '';
-    listRemote().then(function (docs) {
-      if (ol.dataset.req !== req) return;
-      var rows = docs.filter(function (x) { return x.race === raceId && x.attempts > 0; }).map(function (x) {
-        return { key: keyFor(x.name), name: x.name, r: x };
-      });
-      drawRows(ol, rows);
-      if (noteEl) noteEl.textContent = 'Everyone who’s played, on any phone.' + TIE_NOTE;
-    }).catch(function () {
-      if (ol.dataset.req !== req) return;
-      drawRows(ol, localRows(raceId));
-      if (noteEl) noteEl.textContent = 'Couldn’t reach the online leaderboard, so this only shows this device.';
+    board.slice(0, 50).forEach(function (r, i) {
+      var me = keyFor(r.name) === keyFor(player);
+      var el = document.createElement(canOpen && !me ? 'button' : 'div');
+      el.className = 'row' + (me ? ' me' : '');
+      if (el.tagName === 'BUTTON') { el.type = 'button'; el.addEventListener('click', function () { openPlayer(r, from); }); }
+      var rank = document.createElement('span'); rank.className = 'rank' + (i < 3 ? ' g' + (i + 1) : ''); rank.textContent = String(i + 1);
+      var nm = document.createElement('span'); nm.className = 'rname'; nm.textContent = r.name + (me ? ' (you)' : '');
+      var dp = document.createElement('span'); dp.className = 'rdepth'; dp.textContent = fmt(r.depth);
+      var ch = document.createElement('span'); ch.className = 'chev'; if (canOpen && !me) ch.innerHTML = CHEVRON;
+      el.appendChild(rank); el.appendChild(nm); el.appendChild(dp); el.appendChild(ch);
+      container.appendChild(el);
     });
+    var note;
+    if (boardMode === 'local') note = 'Everyone who’s played on this phone today.';
+    else if (boardMode === 'failed') note = 'Couldn’t reach the online leaderboard, so this only shows this phone.';
+    else note = 'Everyone who’s dived today, on any phone.';
+    note += canOpen ? ' Tap a name to see their answers.' : ' Finish today’s dive to see everyone’s answers.';
+    noteEl.textContent = note;
   }
-  function drawRows(ol, rows) {
-    var me = keyFor(player || '');
-    rows.sort(function (a, b) {
-      return (b.r.best - a.r.best) || (a.r.bestAttempt - b.r.bestAttempt) || a.name.localeCompare(b.name);
-    });
-    ol.innerHTML = '';
-    if (!rows.length) {
-      var empty = document.createElement('li');
-      empty.className = 'empty';
-      empty.textContent = 'No dives yet. Be the first!';
-      ol.appendChild(empty);
-      return;
-    }
-    rows.slice(0, 20).forEach(function (x, i) {
-      var li = document.createElement('li');
-      if (x.key === me) li.className = 'me';
-      var rank = document.createElement('span'); rank.className = 'rank';
-      rank.textContent = i < 3 ? MEDALS[i] : String(i + 1);
-      var who = document.createElement('span'); who.className = 'who';
-      who.textContent = x.name + (x.key === me ? ' (you)' : '');
-      var sub = document.createElement('span'); sub.className = 'sub';
-      sub.textContent = 'Best on attempt ' + x.r.bestAttempt + (x.r.attempts > 1 ? ' of ' + x.r.attempts : '');
-      who.appendChild(sub);
-      var dp = document.createElement('span'); dp.className = 'depth'; dp.textContent = fmt(x.r.best);
-      li.appendChild(rank); li.appendChild(who); li.appendChild(dp);
-      ol.appendChild(li);
-    });
-  }
-  function setBoardTab(raceId) {
-    boardRace = raceId;
-    $('tab-r1').setAttribute('aria-selected', String(raceId === 'r1'));
-    $('tab-r2').setAttribute('aria-selected', String(raceId === 'r2'));
-    $('tab-r3').setAttribute('aria-selected', String(raceId === 'r3'));
-    renderBoard($('board-list'), raceId, $('board-note'));
-  }
-  function openBoard() {
-    setBoardTab('r1');
+  function openBoard(from) {
+    boardFrom = from || 'home';
+    $('board-pill').textContent = dayLabel() + ' · ' + prettyDate(today);
+    $('board-list').innerHTML = '<p class="empty">Loading…</p>';
+    $('board-note').textContent = '';
+    setDive(0.15);
     show('board');
+    loadBoard(today).then(function () { renderBoard($('board-list'), $('board-note'), 'board'); });
+  }
+  function openPlayer(r, from) {
+    $('player-pill').textContent = dayLabel() + ' · Leaderboard';
+    $('player-back').dataset.from = from;
+    $('pl-title').textContent = r.name + '’s dive';
+    var pos = rankOf(r.name);
+    $('pl-place').textContent = pos ? ordinal(pos) + ' of ' + board.length + ' today' : '';
+    $('pl-depth').textContent = fmt(r.depth);
+    $('pl-zone').textContent = zoneFor(r.depth);
+    var counts = {};
+    r.answers.forEach(function (a) { counts[a.t] = (counts[a.t] || 0) + 1; });
+    var chips = $('pl-chips'); chips.innerHTML = '';
+    ['krill', 'special', 'deep', 'rare', 'schooler', 'plankton', 'none'].forEach(function (t) {
+      if (!counts[t]) return;
+      var c = chip(t); c.textContent = counts[t] + ' ' + TIERS[t].name; c.style.padding = '4px 10px';
+      chips.appendChild(c);
+    });
+    $('pl-h2').textContent = r.name + '’s answers';
+    renderAnswerList($('pl-answers'), r, myResult);
+    setDive(r.depth / MAX * 0.6);
+    show('player');
+  }
+  function playerBack() {
+    if ($('player-back').dataset.from === 'results' && myResult) showResults(myResult, false);
+    else openBoard(boardFrom);
+  }
+  function boardBack() {
+    if (boardFrom === 'results' && myResult) showResults(myResult, false);
+    else goHome();
   }
 
   /* ---------- Wiring ---------- */
   $('save-player').addEventListener('click', savePlayer);
-  $('player-input').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); savePlayer(); }
-  });
+  $('player-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); savePlayer(); } });
   $('change-player').addEventListener('click', openName);
-  $('start-r1').addEventListener('click', function () { startRace(0); });
-  $('start-r2').addEventListener('click', function () { startRace(1); });
-  $('start-r3').addEventListener('click', function () { startRace(2); });
-  $('open-board').addEventListener('click', openBoard);
+  $('home-primary').addEventListener('click', homePrimary);
+  $('home-practice').addEventListener('click', function () { startDive(true); });
+  $('home-board').addEventListener('click', function () { openBoard('home'); });
   $('lock').addEventListener('click', function () { lockIn(false); });
-  $('answer').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); lockIn(false); }
-  });
+  $('answer').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lockIn(false); } });
   $('next').addEventListener('click', next);
-  $('results-primary').addEventListener('click', resultsPrimary);
-  $('results-secondary').addEventListener('click', resultsSecondary);
-  $('results-home').addEventListener('click', goStart);
-  $('tab-r1').addEventListener('click', function () { setBoardTab('r1'); });
-  $('tab-r2').addEventListener('click', function () { setBoardTab('r2'); });
-  $('tab-r3').addEventListener('click', function () { setBoardTab('r3'); });
-  $('board-back').addEventListener('click', goStart);
+  $('res-share').addEventListener('click', shareDive);
+  $('res-practice').addEventListener('click', function () { startDive(true); });
+  $('res-home').addEventListener('click', goHome);
+  $('board-back').addEventListener('click', boardBack);
+  $('player-back').addEventListener('click', playerBack);
+  $('pl-back2').addEventListener('click', playerBack);
 
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var repaint = function () { paintOcean(); };
-    if (mq.addEventListener) mq.addEventListener('change', repaint);
-    else if (mq.addListener) mq.addListener(repaint);
-  }
-
-  buildTicks();
-  goStart();
+  goHome();
 })();
 </script>
 </body>
